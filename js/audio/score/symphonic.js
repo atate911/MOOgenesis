@@ -36,7 +36,7 @@
     'drift5': {A: {pad: 0.449}},
     'drift6': {A: {pad: 0.491, choir: 0.254}},
     'drift7': {A: {pad: 0.034, arp: 0.119}},
-    'procession': {call: {pad: 0.338, choir: 0.774}, call2: {pad: 0.185, bass: 0.461, drums: 0.17}, A1: {bass: 0.408}, A2: {bass: 0.473, drums: 0.445}, B: {pad: 0.831, bass: 0.703, choir: 0.656, drums: 0.272}, turn: {pad: 0.543, bass: 0.336}, T1: {arp: 0.698, pad: 0.497, choir: 0.573}, T2: {arp: 0.831, pad: 0.421}, D: {bass: 0.624, choir: 0.757}, dev1: {bass: 0.238, drums: 0.757}, dev2: {bass: 0.353, drums: 0.763, choir: 0.884}, dev3: {bass: 0.778, choir: 0.96, drums: 0.74}, R: {bass: 0.556, choir: 0.747, drums: 0.403, pad: 0.96}, amen: {bass: 0.301, pad: 0.96}},
+    'procession': {call: {pad: 0.338, choir: 0.774}, call2: {pad: 0.55, bass: 0.6, drums: 0.17}, A1: {bass: 0.408}, A2: {bass: 0.473, drums: 0.445}, B: {pad: 0.831, bass: 0.703, choir: 0.656, drums: 0.272}, turn: {pad: 0.543, bass: 0.336}, T1: {arp: 0.698, pad: 0.497, choir: 0.573}, T2: {arp: 0.831, pad: 0.421}, D: {bass: 0.624, choir: 0.757}, dev1: {bass: 0.238, drums: 0.757}, dev2: {bass: 0.353, drums: 0.763, choir: 0.884}, dev3: {bass: 0.778, choir: 0.96, drums: 0.74}, R: {bass: 0.556, choir: 0.747, drums: 0.403, pad: 0.96}, amen: {bass: 0.301, pad: 0.96}},
     'council2': {fan: {pad: 0.529, bass: 0.295, choir: 0.44, drums: 0.347}, B: {bass: 0.449, choir: 0.617, drums: 0.192, pad: 1}, A1: {bass: 0.297}, R: {bass: 0.558, drums: 0.526, choir: 1}, D: {bass: 0.712, choir: 1}, amen: {pad: 0.702, bass: 0.292}},
   };
   function piece(id, def) {
@@ -80,7 +80,9 @@
   const MEN = (vel, o) => Object.assign({ inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel }, o);
   const UPC = (vel, o) => Object.assign({ inst: 'choirOoh', n: 3, reg: [64, 79], vel }, o);
   const OLDM = (vel) => ({ p: 'sus', inst: 'choirMenOld', n: 3, reg: [38, 52], vel, tie: true });
-  piece('title', {
+  // the overture reading (hidden, for the player page): the main theme rewritten as a film overture, kept beside the rewrite the game plays
+  piece('title:overture', {
+    hidden: true, variantOf: 'title',
     desc: 'Main theme, in the manner of a film overture: a brass fanfare on the hymn\'s call answered by a run of strings, flutes and clarinets; the commonwealth\'s tune on the cor anglais (slow), the cello\'s interlude, a build that quickens; the hymn marching in the horns while the violins and flutes swirl through its long notes, the trombones counter below and the low brass punctuate; a whole-step lift for the trumpets; a hush; a development in three-four that passes the hymn\'s head from the woodwinds to the strings to the whole brass; a slow lyric in G; the return gathering; the commonwealth\'s tune in full; the rise and the resolution; an amen',
     bpm: 58, root: 'D', mode: 'major', orch: true, holdLow: false, tens: false, rubato: 0, hall: 'musikverein', trim: 1.3, subBass: 0.4, bassC: 40, loopFrom: 'question',
     mix: { lead: 1.4, pad: 1.0, choir: 1.6, arp: 0.85, bell: 1.1, bass: 0.75, drums: 0.7 },
@@ -224,7 +226,97 @@
     grand: { choir: 0.65, lead2: 1.8, lead3: 2.2, lead4: 1.8, bell2: 2.2, pad2: 1.8, arp: 1.5 },
     rise: { choir: 0.75, lead4: 2.2, bell: 2.5, bell2: 2.5, arp: 1.5 }, resolve: { choir: 0.75 }, amen: { choir: 0.85 },
   };
-  { const d = Music._tracks.title; for (const sec of d.sec) if (TITLE_MIX[sec.n]) sec.mixK = Object.assign({}, sec.mixK || {}, TITLE_MIX[sec.n]); }
+  { const d = Music._tracks['title:overture']; for (const sec of d.sec) if (TITLE_MIX[sec.n]) sec.mixK = Object.assign({}, sec.mixK || {}, TITLE_MIX[sec.n]); }
+  piece('title', {
+    desc: 'Main theme (the symphonic rewrite): a fanfare on the hymn\'s call; the commonwealth\'s tune as a question on the cor anglais; the cello\'s interlude; the motor and the foundation built a layer at a time; the hymn legato in the horns over them, a counter-melody in its gaps; everyone for its second half; a lyrical middle in G broken apart; the return gathering; the commonwealth\'s tune in full; the rise and the resolution; an amen',
+    bpm: 58, root: 'D', mode: 'major', orch: true, holdLow: false, tens: false, rubato: 0, hall: 'musikverein', trim: 1.3, subBass: 0.4, bassC: 40, loopFrom: 'question',
+    mix: { lead: 1.4, pad: 1.0, choir: 1.5, arp: 0.85, bell: 0.9, bass: 0.75, drums: 0.7 },
+    inst: { pad: 'strings', pad2: 'cellos', bass: 'deep', lead: 'horn', lead2: 'strings', arp: 'strOst', bell: 'glass', choir: 'choirOoh', choir2: 'choirMen' },
+    quotes: ['hymn', 'procession'],
+    ph: Object.assign({}, TP, {
+      K: '@hymn.K', KH: '5:3 8:1 | 7:2 6:2', KE: '5:3 8:1 | 5:4',   // the call; its head; its rising fourth closing home
+      H1: '@hymn.H1', H2: '@hymn.H2', H3: '@hymn.H3', H4: '@hymn.H4',
+      CT: '1:2 3:2 | 5:2 3:2 | 4:2 6:2 | 5:4', CT2: '4:2 6:2 | 4:2 6:2 | 5:2 7:2 | 8:4',
+      RUN, AM: '6:4 | 6b:4', AMt: '8:4 | 8:4', FIN: '5:16', FINt: '8:16',
+    }),
+    sec: [
+      // the fanfare: the call in the brass over a timpani roll, the whole orchestra on its first chord, then the hall
+      { n: 'fanfare', bars: 4, bpm: 72, bpmTo: 60, cres: [1.0, 0.7], prog: 'I | V:.5 IV:.5 | I | I', bell: { ph: 'K', inst: 'choirMenAhNew', oct: -1, vel: 0.8, width: 0.5 }, choir3: OLDM(0.5),
+        pad: { p: 'sus', n: 4, reg: [55, 79], vel: 0.7 }, pad2: { p: 'sus', inst: 'trombones', n: 3, reg: [45, 60], vel: 0.6 }, bass: { pat: '1---', inst: { p: 'deep', att: 0.2, rel: 2.5 }, vel: 0.9 },
+        lead: { ph: 'K', inst: 'tpts', vel: 0.95 }, lead2: { ph: 'K', inst: 'horn', oct: -1, vel: 0.85 },
+        choir: { inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel: 0.6 }, timp: { p: 'hits', vel: 0.75, roll: 1 },
+        drums: { crashS: at(4, { 0: 'x...............' }), tam: at(4, { 0: 'x...............' }) } },
+      // the question: the commonwealth's tune on the cor anglais, alone over the strings, the cellos and the men humming
+      { n: 'question', bars: 8, cres: [0.26, 0.42], prog: 'I I IV I | I I IV V', choir3: OLDM(0.5),
+        pad: { p: 'swell', n: 3, reg: [55, 74], vel: 0.6 }, pad2: { p: 'swell', n: 2, reg: [43, 57], vel: 0.5, open: true },
+        bass: { pat: '1---', vel: 0.7, inst: { p: 'deep', att: 2, rel: 2.5 } }, choir2: { inst: 'choirHum', n: 2, reg: [55, 67], vel: 0.3, soft: true },
+        lead: { ph: 'PA PB', inst: { p: 'reed', lvl: 0.55 }, vel: 0.9 } },
+      // the interlude: the cello's brooding theme, the harp touching the chords
+      { n: 'interlude', bars: 8, bpmTo: 66, cres: [0.38, 0.5], prog: 'vi IV I V | vi IV ii V', choir3: OLDM(0.45),
+        pad: { p: 'swell', inst: 'violas', n: 3, reg: [52, 67], vel: 0.5 }, bass: { pat: '1---', vel: 0.75, inst: { p: 'deep', att: 1.2, rel: 2.4 } },
+        lead: { ph: 'I1', inst: 'vcSolo', oct: -1, vel: 0.9 }, arp: { inst: 'harp', pat: '0...2...1...2...', res: 2, vel: 0.14, reg: [55, 76] } },
+      // the build, a layer at a time: the strings' spiccato motor alone, then the low brass's foundation beneath
+      { n: 'motor1', bars: 2, bpm: 76, lv: 0.66, prog: 'I I', arp: { pat: '0.120.120.120.12', res: 4, vel: 0.45, reg: [55, 69] }, drums: { sn: 'o...o...o...o.o.', vel: 0.4 },
+        pad: { p: 'sus', n: 3, reg: [55, 72], vel: 0.42 }, pad2: { p: 'sus', n: 2, reg: [43, 57], vel: 0.4, open: true }, bass: { pat: '1---', vel: 0.7, inst: { p: 'deep', att: 0.6, rel: 2 } }, choir3: OLDM(0.45) },   // (the strings and the bass hold under the motor: alone it fell 26 dB under the music around it)
+      { n: 'motor2', bars: 2, bpm: 76, lv: 0.7, prog: 'I V', arp: { pat: '0.120.120.120.12', res: 4, vel: 0.42, reg: [55, 69] }, pad: { p: 'sus', n: 3, reg: [55, 72], vel: 0.42 }, choir3: OLDM(0.5),
+        bass: { p: 'half', inst: { p: 'lowBrass', att: 0.06, cut: 1800 }, vel: 0.66 }, pad2: { p: 'stab', inst: 'lowBrass', pat: 'x.......x.......', n: 2, reg: [45, 58], vel: 0.6, gate: 0.7, open: true },
+        timp: { p: 'two', vel: 0.4 }, drums: { bd: 'x.......x.......', sn: 'o...o...o...o.xx', vel: 0.5 } },
+      // the theme: the hymn, broad and legato in the horns, over the motor and the foundation; the flute's counter-melody in its gaps
+      { n: 'theme1', bars: 8, bpm: 76, lv: 0.78, prog: 'I | V:.5 IV:.5 | I | ii:.5 V:.5 | I | ii:.5 I/III:.5 | vi:.5 V:.5 | I', choir3: OLDM(0.5),
+        arp: { pat: '0.120.120.120.12', res: 4, vel: 0.24, reg: [55, 69] }, bass: { p: 'half', inst: { p: 'lowBrass', att: 0.06, cut: 1800 }, vel: 0.68 },
+        pad2: { p: 'stab', inst: 'lowBrass', pat: 'x.......x.......', n: 2, reg: [45, 58], vel: 0.6, gate: 0.7, open: true },
+        lead: { ph: 'H1 H2', inst: 'horn', vel: 0.92 }, bell: { ph: '@counter', inst: 'flute', reg: [74, 88], vel: 0.4 },
+        timp: { p: 'two', vel: 0.4 }, drums: { p: 'field', vel: 0.5 } },
+      // everyone: the hymn's second half, the trumpets on the tune above the horns, the violins' own counter-melody high, the choir
+      { n: 'theme2', bars: 8, bpm: 76, cres: [0.92, 1.04], prog: 'I iii vi V | IV I/III V I', bell: { ph: 'H3 H4', inst: 'choirMenAhNew', oct: -1, vel: 0.85, width: 0.5 }, choir3: OLDM(0.6),
+        pad: { p: 'sus', n: 4, reg: [55, 79], vel: 0.55 }, arp: { pat: '0123210123210123', res: 4, vel: 0.24, reg: [55, 72] },
+        bass: { p: 'half', inst: { p: 'lowBrass', att: 0.05, cut: 1800 }, vel: 0.72 }, pad2: { p: 'stab', inst: 'lowBrass', pat: 'x.......x...x...', n: 2, reg: [45, 58], vel: 0.72, gate: 0.65, open: true },
+        lead: { ph: 'H3 H4', inst: 'tpts', vel: 0.95 }, lead3: { ph: 'H3 H4', inst: 'horn', oct: -1, vel: 0.85 }, lead2: { ph: '@counter', inst: 'strings', reg: [69, 86], vel: 0.5 },
+        choir: { inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel: 0.75 }, choir2: { inst: 'choirOoh', n: 3, reg: [64, 79], vel: 0.6 },
+        timp: { p: 'beats', vel: 0.5 }, drums: { p: 'field', vel: 0.62, crashS: at(8, { 0: 'x...............' }) } },
+      // the lyrical middle in G, broken apart: the interlude's answer on the oboe, the harp, the strings softly
+      { n: 'lyric1', bars: 8, key: 'G', bpm: 66, lv: 0.62, prog: 'IV V iii vi | IV I V I',
+        pad: { p: 'sus', n: 3, reg: [55, 72], vel: 0.34 }, pad2: { p: 'swell', n: 2, reg: [43, 57], vel: 0.3, open: true }, bass: { p: 'whole', inst: { p: 'deep', att: 0.5 }, vel: 0.65 },
+        lead: { ph: 'I2', inst: 'oboe', vel: 0.9 }, arp: { inst: 'harp', pat: '0.2.1.2.', res: 2, vel: 0.1, reg: [55, 79] }, choir: MEN(0.5, { soft: true, width: 0.85, reg: [48, 60] }), choir3: OLDM(0.4) },   // (it fell to about -27 LUFS, 11 dB under the piece: the bed, the oboe and the harp up, the choir's hum under them)
+      // the same in the violins in octaves, the horn's counter-line in their gaps, the women humming
+      { n: 'lyric2', bars: 8, key: 'G', bpm: 66, cres: [0.56, 0.7], prog: 'vi IV I V | vi IV ii V', choir3: OLDM(0.45),
+        pad: { p: 'sus', inst: 'violas', n: 3, reg: [52, 67], vel: 0.45 }, pad2: { p: 'swell', n: 2, reg: [43, 57], vel: 0.45, open: true }, bass: { p: 'whole', inst: { p: 'deep', att: 0.5 }, vel: 0.72 },
+        lead: { ph: 'I1', inst: 'strings', vel: 0.75 }, lead2: { ph: '@', inst: 'cello', oct: -1, vel: 0.55 }, lead3: { ph: '@counter', inst: 'hornIowa', reg: [50, 64], vel: 0.42 },
+        choir: { inst: 'choirOoh', n: 3, reg: [64, 76], vel: 0.26, soft: true }, arp: { inst: 'harp', pat: '0.2.1.2.', res: 2, vel: 0.1, reg: [55, 79] } },
+      // the return gathers: the dominant of D, the call's head in the trumpets and the horns, the rolls, the run up into the theme
+      { n: 'gather', bars: 4, bpm: 66, bpmTo: 74, cres: [0.7, 1.0], prog: 'V7sus4 V | V7sus4 V', choir3: OLDM(0.55),
+        pad: { p: 'sus', inst: 'strTrem', n: 4, reg: [55, 79], vel: 0.6 }, bass: { pat: '1---', inst: { p: 'lowBrass', att: 0.1 }, vel: 0.8 },
+        lead: { ph: 'KH KH', inst: 'tpts', vel: 0.85 }, lead2: { ph: 'KH KH', inst: 'horn', oct: -1, vel: 0.72 }, lead3: { ph: 'r3 RUN', inst: 'strings', vel: 0.62 }, lead4: { ph: 'r3 RUN', inst: 'flute', oct: 1, vel: 0.5 },
+        choir: { inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel: 0.6 }, timp: { p: 'hits', vel: 0.6, roll: 2 }, drums: { snRoll: at(4, { 2: 'x...............', 3: 'x.......x.......' }), vel: 0.5 } },
+      // the commonwealth's tune in full: the horns and the trumpets, the violins' counter-melody, the motor, the choir
+      { n: 'grand', bars: 8, bpm: 74, cres: [1.0, 1.06], prog: 'I I IV V | I vi ii V', bell: { ph: 'PA PB', inst: 'choirMenAhNew', oct: -1, vel: 0.85, width: 0.5 }, choir3: OLDM(0.65),
+        pad: { p: 'sus', n: 4, reg: [55, 79], vel: 0.55 }, arp: { pat: '0.120.120.120.12', res: 4, vel: 0.26, reg: [55, 69] },
+        bass: { p: 'half', inst: { p: 'lowBrass', att: 0.05, cut: 1800 }, vel: 0.75 }, pad2: { p: 'stab', inst: 'lowBrass', pat: 'x.......x.......', n: 2, reg: [45, 58], vel: 0.8, gate: 0.8, open: true },
+        lead: { ph: 'PA PB', inst: 'horn', vel: 1.0 }, lead4: { ph: 'PA PB', inst: 'tpts', oct: 1, vel: 0.5 }, lead2: { ph: '@counter', inst: 'strings', reg: [69, 86], vel: 0.5 },
+        choir: { inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel: 0.85 }, choir2: { inst: 'choirOoh', n: 3, reg: [64, 79], vel: 0.65 },
+        timp: { p: 'two', vel: 0.55 }, drums: { p: 'field', vel: 0.62, crashS: at(8, { 0: 'x...............' }) } },
+      // the rise and the resolution: the title's own climax, broad, the choir open, the organ's pedal beneath
+      { n: 'rise', bars: 8, bpm: 70, cres: [1.04, 1.1], prog: 'I IV I V | IV I vi V', choir3: OLDM(0.65),
+        pad: { p: 'sus', n: 4, reg: [57, 81], vel: 0.6 }, pad2: { p: 'sus', inst: 'trombones', n: 3, reg: [45, 60], vel: 0.55 }, bass: { pat: '1---', inst: { p: 'deep', att: 0.3 }, vel: 0.8 },
+        ...ORGAN(0.5, 0), arp: { pat: '0.2.1.3.0.2.3.1.', res: 4, vel: 0.24, reg: [50, 62] },
+        lead: { ph: 'RISE', inst: 'tpts', vel: 0.92 }, lead2: { ph: '@', inst: 'horn', oct: -1, vel: 0.85 }, lead3: { ph: 'RISE', inst: 'choirMenAhNew', oct: -1, vel: 0.8 },
+        choir2: { inst: 'choirOoh', n: 3, reg: [66, 81], vel: 0.75 }, timp: { p: 'beats', vel: 0.5 }, drums: { crashS: at(8, { 0: 'x...............' }) } },
+      { n: 'resolve', bars: 8, bpm: 70, bpmTo: 62, cres: [1.06, 0.9], prog: 'I IV I V | IV V I I', choir3: OLDM(0.65),
+        pad: { p: 'sus', n: 4, reg: [57, 81], vel: 0.58 }, pad2: { p: 'sus', inst: 'trombones', n: 3, reg: [45, 60], vel: 0.5 }, bass: { pat: '1---', inst: { p: 'deep', att: 0.3 }, vel: 0.78 },
+        ...ORGAN(0.5, 0), lead: { ph: 'RES', inst: 'horn', vel: 0.92 }, lead2: { ph: '@counter', inst: 'strings', reg: [69, 86], vel: 0.48 },
+        choir: { inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel: 0.8 }, choir2: { inst: 'choirOoh', n: 3, reg: [64, 79], vel: 0.65 }, timp: { p: 'two', vel: 0.45 } },
+      // the coda: the call once more over the amen — the subdominant turned minor — and the last chord held, the organ beneath
+      { n: 'amen', bars: 4, bpm: 58, bpmTo: 50, cres: [0.85, 1.0], prog: 'IV iv | I I', choir3: OLDM(0.7),
+        pad: { p: 'sus', n: 4, reg: [57, 84], vel: 0.6 }, pad2: { p: 'sus', inst: 'trombones', n: 3, reg: [45, 60], vel: 0.55 }, bass: { pat: '1---', inst: { p: 'deep', att: 0.4, rel: 3 }, vel: 0.8 },
+        ...ORGAN(0.6, 0), lead: { ph: 'AM r2', inst: 'horn', vel: 0.9 }, lead4: { ph: 'AMt r2', inst: 'tpts', vel: 0.65 }, lead2: { ph: 'r2 KE', inst: 'hornSolo', oct: -1, vel: 0.6 },
+        choir: { inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel: 0.9 }, choir2: { inst: 'choirOoh', n: 3, reg: [64, 81], vel: 0.75 }, timp: { p: 'hits', vel: 0.55, roll: 1 } },
+      { n: 'final', bars: 4, bpm: 40, cres: [1.08, 0.6], prog: 'I:4',
+        pad: { p: 'sus', n: 4, reg: [57, 86], vel: 0.65, rel: 4 }, pad2: { p: 'sus', inst: 'trombones', n: 3, reg: [45, 60], vel: 0.55, rel: 3 }, bass: { pat: '1---', inst: { p: 'deep', att: 0.2, rel: 4.5 }, vel: 0.85 },
+        ...ORGAN(0.8, 0.45), lead: { ph: 'FIN', inst: 'horn', vel: 0.95 }, lead4: { ph: 'FINt', inst: 'tpts', vel: 0.7 },
+        choir: { inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel: 1.0, rel: 4 }, choir2: { inst: 'choirOoh', n: 3, reg: [64, 81], vel: 0.85, rel: 4 },
+        timp: { kick: ['X...............', E16, E16, E16], vel: 0.8 }, drums: { crashS: at(4, { 0: 'x...............' }), tam: at(4, { 0: 'x...............' }), bd: at(4, { 0: 'X...............' }) } },
+    ],
+  });
   // the menu's reading for a new game is the same theme (the fanfare opens it)
   piece('title:grand', Object.assign({}, T('title'), { hidden: true, desc: 'Main theme, for a new game: the same theme, the fanfare first' }));
 
@@ -289,7 +381,7 @@
         pad: { p: 'sus', inst: 'strings', n: 4, reg: [62, 86], vel: 0.82 }, pad2: { p: 'sus', n: 2, reg: [43, 57], vel: 0.6, open: true },
         bass: { pat: '1---', vel: 1.1, inst: { p: 'deep', att: 0.2, rel: 1.6 }, fresh: true }, ...ORGAN(0.5, 0),
         lead: { ph: 'H1 H2', inst: 'horn', vel: 1.0 }, lead2: { ph: '@', inst: 'hornIowa', oct: -1, vel: 0.8 }, bell2: { ph: 'H1 H2', inst: 'trombones', oct: -1, vel: 0.55 },
-        choir: { inst: 'choirMenAh', n: 3, reg: [50, 62], vel: 0.9 }, choir2: { inst: 'choirWomen', n: 3, reg: [66, 81], vel: 0.7 },
+        choir: { inst: 'choirMenAhNew', n: 3, reg: [50, 62], vel: 0.9 }, choir2: { inst: 'choirOoh', n: 3, reg: [66, 81], vel: 0.7 },
         arp: { p: 'up', vel: 0.15, reg: [55, 89] }, bell: { inst: 'bell', dens: 0.1, res: 2, reg: [84, 100], vel: 0.35 }, timp: { p: 'two', vel: 0.6 },
         drums: { crashS: at(8, { 0: 'x...............' }), tam: at(8, { 0: 'x...............' }) }, verb: 0.85, subBass: 0.7 },
       // the zenith: the hymn's second half higher, the trumpets on the tune, the horns beneath, the choir singing it, the violins' descant
@@ -298,7 +390,7 @@
         bass: { pat: '1---', vel: 0.8, inst: { p: 'deep', att: 0.3, rel: 1.8 } }, ...ORGAN(0.55, 0),
         lead: { ph: 'H3 H4', inst: 'tpts', vel: 0.95 }, lead2: { ph: '@', inst: 'horn', oct: -1, vel: 0.85 }, lead3: { ph: 'H3 H4', inst: 'choirMenAhNew', oct: -1, vel: 0.85 },
         lead4: { ph: 'DS1 DS2', inst: 'strings', vel: 0.55 }, bell2: { ph: 'H3 H4', inst: 'trombones', oct: -1, vel: 0.55 },
-        choir2: { inst: 'choirWomen', n: 3, reg: [66, 81], vel: 0.75 }, arp: { p: 'updown', vel: 0.13, reg: [55, 89] }, timp: { p: 'beats', vel: 0.45, roll: 1 },
+        choir2: { inst: 'choirOoh', n: 3, reg: [66, 81], vel: 0.75 }, arp: { p: 'updown', vel: 0.13, reg: [55, 89] }, timp: { p: 'beats', vel: 0.45, roll: 1 },
         drums: { crashS: at(8, { 0: 'x...............', 7: 'x...............' }) }, verb: 0.9, subBass: 0.75 },
       // the day: the oboe with the dawn theme and its close, the clarinet beneath, the harp
       { n: 'day', bars: 8, bpm: 56, lv: 0.56, prog: 'IM7 IM7 IVM7 IVM7 | IV ii7 V7sus4:.5 V:.5 I',
@@ -355,8 +447,8 @@
       { n: 'v2', bars: 8, cres: [0.54, 0.66], prog: GROUND, bass: true, lead2: { ph: 'GB GB', oct: -1, vel: 0.6, art: 0.96 }, pad: { p: 'sus', n: 3, reg: [52, 70], vel: 0.55 },
         lead: { ph: 'E1 E2', inst: 'strings', vel: 0.8 }, lead3: { ph: '@counter', inst: 'reed', reg: [55, 69], vel: 0.42 }, arp: { p: 'run', vel: 0.14, reg: [55, 86], gate: 0.8 },
         choir: { n: 2, reg: [66, 79], vel: 0.26, soft: true } },
-      { n: 'v3', bars: 8, lv: 0.56, prog: GROUND, bass: { pat: GBASS, inst: 'moog', vel: 0.6 },   // the scherzo: the theme's perpetual motion in pizzicato (a real pluck, not a cut-off bow), the bassoon and then the clarinet answering it legato
-        lead: { ph: 'PSE^ PSE^', inst: 'pizz', vel: 0.55 } /* an octave up: bright plucks, not a thud in the low mids */, lead2: { ph: 'PO2_ r4', inst: 'bassoon', vel: 0.52 }, lead3: { ph: 'r4 PO2', inst: 'clarinet', vel: 0.5 }, bell: { ph: 'r4 GB', inst: 'glass', oct: 1, vel: 0.26 } },
+      { n: 'v3', bars: 8, lv: 0.64, prog: GROUND, bass: { pat: GBASS, inst: 'moog', vel: 0.6 }, pad: { p: 'sus', inst: 'violas', n: 2, reg: [52, 64], vel: 0.36 }, choir3: OLDM(0.35),   // (a held bed under the scherzo: the plucks alone fell to -36 LUFS)   // the scherzo: the theme's perpetual motion in pizzicato (a real pluck, not a cut-off bow), the bassoon and then the clarinet answering it legato
+        lead: { ph: 'PSE^ PSE^', inst: 'pizz', vel: 0.7 } /* an octave up: bright plucks, not a thud in the low mids */, lead2: { ph: 'PO2_ r4', inst: 'bassoon', vel: 0.52 }, lead3: { ph: 'r4 PO2', inst: 'clarinet', vel: 0.5 }, bell: { ph: 'r4 GB', inst: 'glass', oct: 1, vel: 0.26 } },
       { n: 'v4', bars: 8, key: 'B', mode: 'major', cres: [0.46, 0.56], prog: 'I vi7 iii V | I vi7 iii V', bass: { pat: ['1---', '1--7', '1---', '1---'], inst: { p: 'deep', att: 1.2, rel: 2.6 }, vel: 0.8 },
         lead2: { ph: 'GB GB', oct: -1, vel: 0.55, art: 0.96 }, pad: { p: 'swell', inst: 'violas', n: 3, reg: [54, 68], vel: 0.48 }, pad2: { p: 'swell', inst: 'air', n: 2, reg: [72, 86], vel: 0.32 },
         lead: { ph: 'M1s M2s', inst: 'vlnSolo', oct: 1, vel: 0.64 }, arp: { pat: '0.......2...1...', res: 2, vel: 0.28, reg: [59, 86] }, arp2: { inst: 'violas', pat: '0212', res: 2, gate: 0.9, vel: 0.11, reg: [54, 68] }, bell: { inst: 'glass', dens: 0.08, res: 1, reg: [83, 99], vel: 0.3 } },
@@ -373,7 +465,7 @@
       { n: 'v8', choir3: { p: 'swell', inst: 'air', n: 2, reg: [74, 88], vel: 0.3 }, bars: 8, cres: [1.02, 1.12], prog: 'i bVIM7 bIII V | i bVIM7 bIII V7', bass: { pat: GBASS, inst: { p: 'deep', att: 0.3, rel: 1.8 }, vel: 0.62, fresh: true },
         lead2: { ph: 'GB GB', oct: -1, vel: 0.7, art: 0.96 }, bell2: { ph: 'GB GB', inst: 'trombones', oct: -1, vel: 0.66 }, ...ORGAN(0.5, 0),
         pad: { p: 'sus', n: 4, reg: [55, 79], vel: 0.82 }, lead: { ph: 'H1 H1', inst: 'horn', vel: 1.0, harm: -2, hvel: 0.6 }, lead4: { ph: 'DS DS2', inst: 'tpts', vel: 0.6 },
-        lead3: { ph: 'H1 H1', inst: 'choirMenAhNew', oct: -1, vel: 0.8 }, choir2: { inst: 'choirWomen', n: 3, reg: [66, 81], vel: 0.7 }, timp: { p: 'beats', vel: 0.6 },
+        lead3: { ph: 'H1 H1', inst: 'choirMenAhNew', oct: -1, vel: 0.8 }, choir2: { inst: 'choirOoh', n: 3, reg: [66, 81], vel: 0.7 }, timp: { p: 'beats', vel: 0.6 },
         arp: { inst: 'strOst', pat: '0121012101210121', res: 4, vel: 0.3, reg: [50, 66] }, bell: { ph: 'E1 E2', inst: 'strings', oct: 1, vel: 0.46 },
         drums: { crashS: at(8, { 0: 'x...............' }), tam: at(8, { 0: 'x...............' }) }, verb: 0.9, subBass: 0.8 },
       { n: 'coda', bars: 8, bpm: 50, bpmTo: 38, cres: [0.42, 0.2], prog: 'i bVIM7 bIII V | i iv V I', bass: { pat: ['1--b', '1--7', '1--2', '1---', '1---', '1---', '1---', '1---'], inst: { p: 'deep', att: 1.2, rel: 3 }, vel: 0.8 },
@@ -1269,14 +1361,14 @@
         pad: { p: 'swell', n: 4, reg: [50, 72], vel: 0.45 }, pad2: { p: 'swell', inst: 'cellos', n: 2, reg: [43, 55], vel: 0.5 },
         bass: { pat: '1---', vel: 0.75, inst: { p: 'deep', att: 1.4, rel: 2.4 } }, lead: { ph: 'K', inst: 'hornIowa', oct: -1, vel: 0.62 }, choir2: { n: 3, reg: [48, 60], vel: 0.3, soft: true } },
       { n: 'call2', bars: 2, bpm: 60, bpmTo: 72, cres: [0.5, 0.7], prog: 'ii7 | V7sus4:.5 V:.5',
-        pad: { p: 'swell', n: 4, reg: [50, 74], vel: 0.5 }, pad2: { p: 'swell', inst: 'cellos', n: 2, reg: [43, 55], vel: 0.55 }, bass: { pat: '1---', vel: 0.8, inst: { p: 'deep', att: 0.8, rel: 1.8 } },
+        pad: { p: 'sus', n: 4, reg: [50, 74], vel: 0.5 }, pad2: { p: 'sus', inst: 'cellos', n: 2, reg: [43, 55], vel: 0.55 }, bass: { pat: '1---', vel: 0.8, inst: { p: 'deep', att: 0.8, rel: 1.8 } },   // (held, not swelled from nothing: the swell left a 10 dB dip after the call)
         lead: { ph: 'r1 TF', inst: 'tpts', vel: 0.52 }, timp: { p: 'hits', vel: 0.5, roll: 1 }, drums: { sn: at(2, { 1: '........o.o.o.xx' }) } },
       // the march builds by layers: the strings' motor and a soft snare alone; then the low brass beneath them
-      { n: 'motor1', bars: 2, lv: 0.6, prog: 'I I', pad: false, bass: false,
-        arp: { pat: '0.120.120.120.12', res: 4, vel: 0.26, reg: [53, 69] }, drums: { sn: 'o...o...o...o.o.', vel: 0.45 } },
-      { n: 'motor2', bars: 2, lv: 0.66, prog: 'I V', pad: false,
+      { n: 'motor1', bars: 2, lv: 0.66, prog: 'I I', pad: { p: 'sus', n: 3, reg: [55, 72], vel: 0.4 }, bass: { pat: '1---', vel: 0.7, inst: { p: 'deep', att: 0.6, rel: 2 } }, choir3: OLDM(0.4),
+        arp: { pat: '0.120.120.120.12', res: 4, vel: 0.45, reg: [53, 69] }, drums: { sn: 'o...o...o...o.o.', vel: 0.45 } },   // (the strings and the bass hold under the motor: alone it fell to -42 LUFS, 26 dB under the call)
+      { n: 'motor2', bars: 2, lv: 0.7, prog: 'I V', pad: { p: 'sus', n: 3, reg: [55, 72], vel: 0.4 }, choir3: OLDM(0.45),
         bass: { p: 'half', inst: { p: 'lowBrass', att: 0.06 }, vel: 0.68 }, pad2: { p: 'stab', pat: 'x.......x.......', n: 2, reg: [43, 58], vel: 0.6, gate: 0.7 },
-        arp: { pat: '0.120.120.120.12', res: 4, vel: 0.26, reg: [53, 69] }, drums: { bd: 'x.......x.......', sn: 'o...o...o...o.xx', vel: 0.55 } },
+        arp: { pat: '0.120.120.120.12', res: 4, vel: 0.42, reg: [53, 69] }, drums: { bd: 'x.......x.......', sn: 'o...o...o...o.xx', vel: 0.55 } },
       // the procession: the solo horn's tune on top of the motor and the foundation, four layers, each still heard
       { n: 'A1', bars: 16, lv: 0.72, prog: 'I I IV V | I vi ii V | I I/III IV V | IVM7 IV V I',
         pad: false, pad2: { p: 'stab', pat: 'x.......x.......', n: 2, reg: [43, 58], vel: 0.62, gate: 0.7 },
@@ -1289,12 +1381,12 @@
         lead2: { ph: 'CT CT3 CT CT2', inst: 'trombones', oct: -1, vel: 0.5 }, arp: { pat: '0123210123210123', res: 4, vel: 0.26, reg: [53, 72] }, arp2: { inst: 'arpSawSyn', pat: '0.2.1.3.0.2.3.1.', res: 4, vel: 0.12, reg: [57, 74] },
         drums: { p: 'field', vel: 0.6 }, timp: 'two', choir: { n: 3, reg: [60, 76], vel: 0.3 }, choir2: { n: 3, reg: [48, 60], vel: 0.42 } },
       // the big phrase and its flat-sixth lift: the trumpets double the horns, the violins sing a counter-melody above, the full choir
-      { n: 'B', bars: 16, cres: [0.9, 1.0], prog: 'IV V | vi iii | bVI bVII | I I | IV V | vi iii | IV V | I/III:.5 V:.5 I',
+      { n: 'B', bars: 16, cres: [0.9, 1.0], prog: 'IV V | vi iii | bVI bVII | I I | IV V | vi iii | IV V | I/III:.5 V:.5 I', choir3: OLDM(0.6),
         pad: { p: 'sus', n: 4, reg: [55, 79], vel: 0.6 }, pad2: { p: 'stab', pat: 'x.......x...x...', n: 2, reg: [45, 58], vel: 0.82, gate: 0.65, open: true },
         bass: { p: 'half', inst: { p: 'lowBrass', att: 0.05 }, vel: 0.72 }, lead: { ph: 'B1 B2 B1 CDb', inst: 'horn', oct: -1, vel: 0.98 }, lead2: { ph: '@counter', inst: 'strings', reg: [67, 84], vel: 0.5 },
         lead4: { ph: 'B1 B2 B1 CDb', inst: 'tpts', vel: 0.4 }, arp: { pat: '0123210123210123', res: 4, vel: 0.24, reg: [53, 72] }, arp2: { inst: 'arpSawSyn', pat: '0.2.1.3.0.2.3.1.', res: 4, vel: 0.12, reg: [57, 74] },
         drums: { p: 'field', vel: 0.66, crashS: at(16, { 0: 'x...............', 8: 'x...............' }) }, timp: 'beats',
-        choir: { inst: 'choirMenAh', n: 3, reg: [48, 62], vel: 0.78 }, choir2: { inst: 'choirWomen', n: 3, reg: [64, 79], vel: 0.58 }, bell: { dens: 0.08, res: 1, reg: [79, 91], vel: 0.3 }, fill: 'bigS' },
+        choir: { inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel: 0.78 }, choir2: { inst: 'choirOoh', n: 3, reg: [64, 79], vel: 0.58 }, bell: { dens: 0.08, res: 1, reg: [79, 91], vel: 0.3 }, fill: 'bigS' },
       // a breath: the march draws back toward the trio
       { n: 'turn', bars: 2, bpmTo: 66, cres: [0.7, 0.45], prog: 'IV:1 V7:1', pad: { p: 'swell', n: 4, reg: [52, 74], vel: 0.6 }, bass: { pat: '1---', inst: { p: 'deep', att: 0.4, rel: 2 }, vel: 0.8 },
         lead: { ph: 'KH', inst: 'clarinet', vel: 0.5 } },
@@ -1313,28 +1405,28 @@
       { n: 'dev1', bars: 4, key: 'Db', bpm: 76, cres: [0.6, 0.72], prog: 'I V:.5 IV:.5 | ii V',
         pad: { p: 'sus', inst: 'strTrem', n: 4, reg: [52, 76], vel: 0.6 }, bass: { p: 'half', inst: { p: 'lowBrass', att: 0.06 }, vel: 0.7 }, arp2: { inst: 'seqSyn', pat: '0213021302130213', res: 4, vel: 0.12, reg: [60, 79] },
         lead: { ph: 'K', inst: 'trombones', oct: -1, vel: 0.85 }, lead2: { ph: 'r2 KH', inst: 'horn', oct: -1, vel: 0.6 }, timp: { p: 'two', vel: 0.5 }, drums: { sn: 'o.o.o.o.o.o.o.o.', vel: 0.4 } },
-      { n: 'dev2', bars: 4, key: 'Eb', bpm: 78, cres: [0.74, 0.86], prog: 'I V:.5 IV:.5 | ii V',
+      { n: 'dev2', bars: 4, key: 'Eb', bpm: 78, cres: [0.74, 0.86], prog: 'I V:.5 IV:.5 | ii V', choir3: OLDM(0.5),
         pad: { p: 'sus', inst: 'strTrem', n: 4, reg: [52, 79], vel: 0.68 }, bass: { p: 'half', inst: { p: 'lowBrass', att: 0.06 }, vel: 0.72 }, arp2: { inst: 'seqSyn', pat: '0213021302130213', res: 4, vel: 0.12, reg: [60, 79] },
-        lead: { ph: 'K', inst: 'horn', oct: -1, vel: 0.9 }, lead2: { ph: 'r2 KH', inst: 'tpts', vel: 0.58 }, choir: { inst: 'choirMenAh', n: 3, reg: [48, 62], vel: 0.6 }, timp: { p: 'two', vel: 0.6 }, drums: { sn: 'o.o.o.o.o.o.o.o.', vel: 0.5 } },
-      { n: 'dev3', bars: 4, bpm: 80, bpmTo: 64, cres: [0.88, 1.0], prog: 'V7sus4 V | V7sus4 V',
+        lead: { ph: 'K', inst: 'horn', oct: -1, vel: 0.9 }, lead2: { ph: 'r2 KH', inst: 'tpts', vel: 0.58 }, choir: { inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel: 0.6 }, timp: { p: 'two', vel: 0.6 }, drums: { sn: 'o.o.o.o.o.o.o.o.', vel: 0.5 } },
+      { n: 'dev3', bars: 4, bpm: 80, bpmTo: 64, cres: [0.88, 1.0], prog: 'V7sus4 V | V7sus4 V', choir3: OLDM(0.6),
         pad: { p: 'sus', inst: 'strTrem', n: 4, reg: [55, 79], vel: 0.75 }, pad2: { p: 'swell', inst: 'analog', n: 4, reg: [55, 76], vel: 0.36 }, bass: { pat: '1---', inst: { p: 'lowBrass', att: 0.1 }, vel: 0.75 },
         lead: { ph: 'KH KH', inst: 'tpts', vel: 0.68 }, lead2: { ph: 'KH KH', inst: 'horn', oct: -1, vel: 0.75 }, lead3: { ph: 'r3 RUN', inst: 'strings', vel: 0.62 },
-        choir: { inst: 'choirMenAh', n: 3, reg: [48, 62], vel: 0.78 }, choir2: { inst: 'choirWomen', n: 3, reg: [64, 79], vel: 0.58 },
+        choir: { inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel: 0.78 }, choir2: { inst: 'choirOoh', n: 3, reg: [64, 79], vel: 0.58 },
         timp: { p: 'hits', vel: 0.7, roll: 2 }, drums: { snRoll: at(4, { 2: 'x...............', 3: 'x.......x.......' }), vel: 0.6 } },
       // the procession's answer, in full: the horns, the trumpets an octave above, the trombones beneath, the strings' counter-melody, both choirs
-      { n: 'R', bars: 16, bpm: 76, cres: [0.98, 1.04], prog: 'I I IV V | I vi ii V | I I/III IV V | IVM7 IV V I',
+      { n: 'R', bars: 16, bpm: 76, cres: [0.98, 1.04], prog: 'I I IV V | I vi ii V | I I/III IV V | IVM7 IV V I', choir3: OLDM(0.65),
         pad: { p: 'sus', n: 4, reg: [55, 81], vel: 0.5 }, pad2: { p: 'stab', pat: 'x.......x.......', n: 2, reg: [45, 58], vel: 0.85, gate: 0.8, open: true }, bass: { p: 'half', inst: { p: 'lowBrass', att: 0.05 }, vel: 0.75 },
         ...ORGAN(0.5, 0), arp: { pat: '0.120.120.120.12', res: 4, vel: 0.26, reg: [53, 69] },
         lead: { ph: 'A1 A2 A1 CD', inst: 'horn', oct: -1, vel: 1.0 }, lead2: { ph: '@counter', inst: 'strings', reg: [69, 86], vel: 0.5 }, lead4: { ph: 'A1 A2 A1 CD', inst: 'tpts', vel: 0.46 }, bell2: { ph: 'A1 A2 A1 CD', inst: 'trombones', oct: -2, vel: 0.55 },
-        choir: { inst: 'choirMenAh', n: 3, reg: [48, 62], vel: 0.88 }, choir2: { inst: 'choirWomen', n: 3, reg: [64, 79], vel: 0.68 }, timp: 'two',
+        choir: { inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel: 0.88 }, choir2: { inst: 'choirOoh', n: 3, reg: [64, 79], vel: 0.68 }, timp: 'two',
         drums: { p: 'field', vel: 0.75, crashS: at(16, { 0: 'x...............', 8: 'x...............' }) } },
       // the tutti breaks apart: the solo horn alone over the strings; then everyone for the amen, the subdominant turned minor
       { n: 'close', bars: 4, bpm: 66, bpmTo: 60, cres: [0.7, 0.55], prog: 'ii | V | I/III:.5 V:.5 | I',
         pad: { p: 'sus', n: 4, reg: [55, 79], vel: 0.55 }, bass: { pat: '1---', inst: { p: 'deep', att: 0.6, rel: 2 }, vel: 0.7 }, lead: { ph: 'CDx', inst: 'hornSolo', vel: 0.85 } },
-      { n: 'amen', bars: 4, bpm: 56, bpmTo: 50, cres: [0.88, 0.7], prog: 'IV iv | I:2',
+      { n: 'amen', bars: 4, bpm: 56, bpmTo: 50, cres: [0.88, 0.7], prog: 'IV iv | I:2', choir3: OLDM(0.7),
         pad: { p: 'sus', n: 4, reg: [57, 81], vel: 0.8 }, pad2: { p: 'sus', inst: 'trombones', n: 3, reg: [45, 60], vel: 0.55 }, bass: { pat: '1---', inst: { p: 'deep', att: 0.4, rel: 3 }, vel: 1.0 },
         ...ORGAN(0.7, 0.5), lead: { ph: 'AM', inst: 'horn', vel: 0.9 }, lead4: { ph: 'AMt', inst: 'tpts', vel: 0.6 },
-        choir: { inst: 'choirMenAh', n: 3, reg: [48, 62], vel: 0.9 }, choir2: { inst: 'choirWomen', n: 3, reg: [64, 79], vel: 0.75 }, timp: { p: 'hits', vel: 0.6, roll: 1 } },
+        choir: { inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel: 0.9 }, choir2: { inst: 'choirOoh', n: 3, reg: [64, 79], vel: 0.75 }, timp: { p: 'hits', vel: 0.6, roll: 1 } },
     ],
   });
 
