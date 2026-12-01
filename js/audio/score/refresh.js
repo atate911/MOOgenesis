@@ -233,4 +233,9 @@
     const k = p.trim ? p.trim / b.trim : 1; apply(b, p);
     if (w) apply(w, Object.assign({}, p, p.trim ? { trim: w.trim * k } : {}));   // its own trim, moved by the same ratio
   }
+  // The procession as published, lightly remastered (hidden, for the player page; the user: nearly perfect as it is, the timpani could be
+  // clearer): every note, part and level kept; the timpani as themselves (no sine under each stroke, no bass drum doubling the loud ones:
+  // together they made a boom), the stick's attack lifted 4 dB at 2.8 kHz and their box at 220 Hz eased, and the master's 160-450 Hz compressor eased while it plays, so the body breathes. Never symphonized.
+  if (T.procession) { const d = JSON.parse(JSON.stringify(T.procession, (k, v) => (k === '_p' || k === '_sym' ? undefined : v))); delete d.id;
+    Object.assign(d, { hidden: true, variantOf: 'procession', symphonic: false, timpClean: true, timpEq: [[2800, 4, 0.9], [220, -2, 1]], dyn: { ratio: 1.6, thresh: -20 } }); Music._define('procession:clear', d); }
 })(window.MOO);

@@ -928,7 +928,7 @@
         hi++;
         const m = nearestPc(sg.ch.bassPc, num(P.center, 40));
         const clean = C.def && C.def.timpClean;   // a piece's `timpClean`: the timpani as themselves (no sine under them, no bass drum doubling the loud strokes: together they were thunder)
-        emitDrum(C, 'drums', { v: 'sample', smp: 'timpani', fb: 'timp', fbo: { f: mtof(m), dur: num(P.dur, 1.8) }, f: mtof(m), lvl: 1.0, sub: clean ? 0 : 0.18, dur: 1.6 }, s.start + beat, v);
+        emitDrum(C, 'drums', Object.assign({ v: 'sample', smp: 'timpani', fb: 'timp', fbo: { f: mtof(m), dur: num(P.dur, 1.8) }, f: mtof(m), lvl: 1.0, sub: clean ? 0 : 0.18, dur: 1.6 }, C.def && C.def.timpEq ? { eq: C.def.timpEq } : {}), s.start + beat, v);   // a piece's `timpEq`: the timpani's own channel EQ (the stick's attack lifted, say)
         if (v > 0.6 && !clean) emitDrum(C, 'drums', { v: 'sample', smp: 'bassDrum', fb: 'kick', fbo: { f: 44, f0: 120, dur: 0.4 }, lvl: 0.4 }, s.start + beat, v);
       }
     }
