@@ -1441,10 +1441,12 @@
   // that tells the ear how far away a sound is), and a hall send that grows with the distance. A section recording is narrowed to the
   // width its players take on the stage; the full-ensemble recordings (strings, brass, choir) are given to the section whose register
   // the note is in. [x, y, width]: metres across (left negative) and back from the front of the stage; width 0..1 as recorded.
+  // (the brass, the percussion and the choirs sit nearer than a concert hall would put them: the user heard the timpani, the drums, the
+  // trumpets and the men's choir buried at the back of the stage; the game's music features them)
   const SEATS = { vln1: [-6, 2.5, 0.45], vln2: [-2.8, 4.2, 0.4], vla: [2.8, 4.2, 0.4], vc: [5.6, 3, 0.45], cb: [8.2, 5.8, 0.35], solo: [-1.6, 0.8, 0.12], soloVc: [1.6, 1.1, 0.12], cantor: [0, 1, 0.12],
     harp: [-8.6, 6, 0.2], cel: [-6.6, 8, 0.2], fl: [-1.8, 7, 0.18], ob: [1.8, 7, 0.18], cl: [-1.8, 8.8, 0.18], bn: [1.8, 8.8, 0.18],
-    hn: [-5, 10.5, 0.35], tpt: [0.6, 11.6, 0.28], tbn: [3.8, 11.6, 0.3], tuba: [6.3, 11.2, 0.18], timp: [-1.2, 13.2, 0.3], perc: [3.6, 13.6, 0.4], glock: [-4, 13.2, 0.2],
-    women: [-4.5, 15.6, 0.55], men: [4.5, 15.6, 0.55], organ: [0, 17.6, 0.8], back: [0, 14, 0.85], synth: [0, 9, 1] };   // synth: the electronic layer, wide around the orchestra rather than in a seat
+    hn: [-5, 9, 0.35], tpt: [0.6, 9.2, 0.28], tbn: [3.8, 9.6, 0.3], tuba: [6.3, 10.2, 0.18], timp: [-1.2, 10, 0.3], perc: [3.6, 10.5, 0.4], glock: [-4, 13.2, 0.2],
+    women: [-4.5, 12, 0.55], men: [4.5, 12, 0.55], organ: [0, 17.6, 0.8], back: [0, 14, 0.85], synth: [0, 9, 1] };   // synth: the electronic layer, wide around the orchestra rather than in a seat
   function seatOf(smp, m) {
     const t = re => re.test(smp);
     if (t(/^strEns/)) return m >= 69 ? 'vln1' : m >= 62 ? 'vln2' : m >= 55 ? 'vla' : m >= 43 ? 'vc' : 'cb';
@@ -1466,8 +1468,8 @@
     vla: [110, [[250, -2, 1], [1600, 1.5, 1]]], vc: [55, [[300, -2.5, 1.1], [1200, 1.5, 1], [6000, 1, 'hs']]], soloVc: [60, [[300, -2, 1.1], [1400, 2, 1]]], cb: [30, [[90, 1, 1], [250, -3, 1], [2200, 1.5, 1]]],   // (the bow's presence: a bass heard as an instrument, not a rumble)
     harp: [110, [[300, -2, 1], [3000, 1.5, 1]]], cel: [250, []], glock: [500, []],
     fl: [240, [[3500, 1, 1]]], ob: [200, [[1100, -1.5, 1.2], [3000, 1, 1]]], cl: [140, [[350, -1.5, 1]]], bn: [50, [[300, -2, 1.1], [1300, 1, 1]]],
-    hn: [75, [[250, -2.5, 1], [800, 1, 1], [3500, -1, 'hs']]], tpt: [150, [[300, -1.5, 1], [3000, -1.5, 1.2], [1500, 1, 1]]], tbn: [60, [[250, -2.5, 1], [1100, 1, 1]]], tuba: [26, [[200, -2, 1], [2500, -4, 'hs']]],
-    timp: [38, [[300, -3, 1], [2500, 2.5, 1]]], perc: [60, [[350, -2, 1], [4000, 1.5, 1]]],
+    hn: [75, [[250, -2.5, 1], [800, 1, 1], [3500, -1, 'hs']]], tpt: [150, [[300, -1.5, 1], [1500, 1, 1], [2800, 1.5, 1]]], tbn: [60, [[250, -2.5, 1], [1100, 1, 1]]], tuba: [26, [[200, -2, 1], [2500, -4, 'hs']]],
+    timp: [38, [[220, -2.5, 1], [3000, 4, 0.9]]], perc: [60, [[350, -2, 1], [4000, 1.5, 1]]],
     women: [200, [[400, -2, 1], [3000, -1, 1.4]]],   /* (the open vowel's singer's formant at 3 kHz rang in quiet passages: a little under, not over) */ men: [90, [[250, -2.5, 1], [1500, 1, 1]]], cantor: [90, [[300, -1.5, 1]]],
     organ: [22, [[250, -2, 1]]], synth: [150, [[400, -2, 1]]], back: [80, [[300, -2, 1]]],
   };
