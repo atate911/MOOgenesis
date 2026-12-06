@@ -862,10 +862,18 @@
   function drawOpener(g, w, hh, t) {
     const WA = M.Gfx && M.Gfx.WorldArt, path = BUL.open && WA && WA.gnnOpen ? WA.gnnOpen(BUL.open) : null, im = path && WA.enabled ? WA.get(path) : null;
     if (!im || portraitPhone()) return false;
-    const e = R.rm ? 0.5 : sstep(0, 1, clamp(R.segT / max(1, R.titleDur), 0, 1)), z = 1.09 - 0.07 * e;
-    const sc = max(w / im.naturalWidth, hh / im.naturalHeight) * z, dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+    // The photos frame her tightly (her head near the top edge, often a hand or foot near a side), so the shot never crops the top: it is
+    // pinned to the top edge and any overflow falls off the bottom (floor, under the titles and the wire). On narrow screens a full cover
+    // crop would cut a third of the width; the photo is held to ~15% overflow instead and a blurred copy of itself fills the gap below.
+    const e = R.rm ? 0.5 : sstep(0, 1, clamp(R.segT / max(1, R.titleDur), 0, 1)), z = 1.04 - 0.04 * e;
+    const iw = im.naturalWidth, ih = im.naturalHeight, cover = max(w / iw, hh / ih), base = min(cover, (w / iw) * 1.15);
+    const sc = base * z, dw = iw * sc, dh = ih * sc;
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    g.drawImage(im, (w - dw) / 2 + (e - 0.5) * (dw - w) * 0.7, (hh - dh) / 2 - (dh - hh) * 0.15 * e, dw, dh);
+    if (dh < hh) {                                                      // the margin: the photo itself, enlarged, blurred and darkened
+      g.save(); try { g.filter = 'blur(' + (14 * (BUL.baseS || 1)).toFixed(1) + 'px) brightness(.42) saturate(.8)'; } catch (e2) { /* no filters */ }
+      g.drawImage(im, (w - iw * cover * 1.04) / 2, (hh - ih * cover * 1.04) / 2, iw * cover * 1.04, ih * cover * 1.04); g.restore();
+    }
+    g.drawImage(im, (w - dw) / 2 + (e - 0.5) * (dw - w) * 0.5, 0, dw, dh);
     g.fillStyle = rgr(g, w / 2, hh * 0.48, min(w, hh) * 0.4, hypot(w, hh) * 0.62, [0, 'rgba(2,3,12,0)', 1, 'rgba(2,3,12,.35)']); g.fillRect(0, 0, w, hh);
     return true;
   }
