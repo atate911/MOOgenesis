@@ -41,6 +41,27 @@ visitors, not real security: one shared password, no accounts or rate limits.
 `/version.txt` and `/.well-known/` are never gated (health checks, certificate
 renewal).
 
+### Activity panel (`/admin`)
+
+`https://<your domain>/admin` lists who has been playing: visitors by IP, each
+session (start, time on the site, play time, device), a per-day chart, who is
+playing right now, and every password entry, right or wrong. There is a CSV
+download. The panel has its own password, separate from the game's, and is off
+until you set it:
+
+```bash
+sudo nano /etc/moogenesis/moo.conf      # admin_password = something-only-you-know
+                                        # activity_days = 365   (how long the log is kept)
+```
+
+No restart is needed for the password. Run `sudo bash scripts/upgrade.sh --pull`
+once after updating so nginx/Caddy route `/admin` past the game's password page.
+The log lives in `/var/lib/moogenesis/activity.db` (SQLite). A page load starts
+a session. While the game is open in a visible tab and the player has touched
+it in the last 5 minutes, the game sends a small heartbeat to `/api/ping` once a
+minute, and play time adds up those minutes. Players see no difference. A
+session ends after 30 minutes with no activity.
+
 How it fits together: every request first goes to the save server's
 `/api/auth` (nginx `auth_request`, Caddy `forward_auth`): it answers 204 (serve
 the file) or 401 (show the password page instead). `/api/*` goes straight to the
@@ -144,6 +165,7 @@ timestamp, as before.
 | Server-side backup | `sudo bash /opt/moogenesis/scripts/backup.sh` |
 | Logs | nginx: `sudo tail -f /var/log/nginx/moogenesis.{access,error}.log` · Caddy: `sudo journalctl -u caddy -f` · save server: `sudo journalctl -u moogenesis-saves -f` |
 | Change the password | edit `password =` in `/etc/moogenesis/moo.conf` (blank = no password); takes effect at once |
+| Activity panel password | edit `admin_password =` in `/etc/moogenesis/moo.conf` (blank = panel off); takes effect at once |
 | Save server | `sudo systemctl status moogenesis-saves` · slots: `ls /var/lib/moogenesis/saves` |
 | Certificate renewal | automatic — Caddy renews by itself; nginx mode uses `certbot.timer` (test: `sudo certbot renew --dry-run`) |
 | Remove everything | `sudo bash /opt/moogenesis/scripts/uninstall.sh` (`--purge-cert` also deletes the cert) |

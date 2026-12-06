@@ -138,4 +138,25 @@
     },
     async remove(slot) { await call('saves/' + encodeURIComponent(slot), { method: 'DELETE', headers: { 'X-Requested-With': 'moo' } }); return true; },
   };
+
+  // Presence heartbeat for the host's activity log (server/moo-saves.py, shown at /admin). Invisible to the player: one tiny POST
+  // to api/ping a minute while the tab is visible and the player has used the mouse, keys or screen in the last 5 minutes, so the
+  // server can add up real play time. Stops for good on a static host without the save server (404) or from file://.
+  (function presence() {
+    if (!hosted() || typeof document === 'undefined' || typeof addEventListener !== 'function') return;
+    const EVERY = 60000, IDLE = 5 * 60000;
+    let lastInput = Date.now(), lastPing = 0, dead = false;
+    const ping = () => {
+      if (dead || document.visibilityState !== 'visible' || Date.now() - lastInput > IDLE) return;
+      lastPing = Date.now();
+      fetch(API + 'ping', { method: 'POST', credentials: 'same-origin', cache: 'no-store', keepalive: true, headers: { 'X-Requested-With': 'moo' } })
+        .then(r => { if (r.status === 404 || r.status === 405) dead = true; }).catch(() => { /* offline: try again next minute */ });
+    };
+    const input = () => { const idle = Date.now() - lastInput > IDLE; lastInput = Date.now(); if (idle && Date.now() - lastPing > EVERY) ping(); };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t => addEventListener(t, input, { passive: true, capture: true }));
+    addEventListener('pointermove', () => { lastInput = Date.now(); }, { passive: true, capture: true });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastPing > EVERY) ping(); });
+    setInterval(ping, EVERY);
+    setTimeout(ping, 3000);
+  })();
 })(window.MOO);

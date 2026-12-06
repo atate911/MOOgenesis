@@ -7,6 +7,13 @@
 # Changing it signs everyone out.
 password = moopassword
 
+# The activity panel at https://<your domain>/admin (visitors by IP, sessions, play time, password entries)
+# has a password of its own. Blank or missing keeps the panel off. Pick something other than the game password.
+admin_password =
+
+# How many days of the activity log to keep.
+#activity_days = 365
+
 # Where the save server listens. If you change it, re-run upgrade.sh so nginx/Caddy follow.
 #listen = 127.0.0.1:8766
 
