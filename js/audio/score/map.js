@@ -526,6 +526,100 @@
     ],
   });
 
+  // The Signal (the twenty-fourth piece): the orchestra and the analogue sky together, in C minor. Out of the void, a pulsing synth
+  // sequence (the signal) over the analogue pads, the sub-bass swelling and crotales far off in a long delay; a synth lead with a motif of its
+  // own over a celeste and a synth pulse bass; the orchestra makes contact (the horns on the hymn's call in augmentation, a synth an octave
+  // above them, the strings answering in its long notes, the choir and the old men); the crest, the hymn in the brass over the sequence;
+  // a still; the signal's motif again with the cellos beneath it, and the sequence thinning out into the dark.
+  Track('galaxy24', {
+    desc: 'Contact, the signal: the orchestra and the analogue sky together — a pulsing synth sequence out of the void over analogue pads, sub-bass swells and crotales in a long delay; a synth lead with a motif of its own; the horns answer with the hymn\'s call, a synth above them, the choir and the old men beneath; the hymn in the brass over the sequence at the crest; the signal drifting back out',
+    tags: { solitude: 0.4, contact: 0.75, tension: 0.25, war: 0, grief: 0.05, grandeur: 0.55, energy: 0.55, dark: 0.35 },
+    bpm: 72, trim: 2.33, root: 'C', mode: 'minor', loopFrom: 'signal', tens: false, gentle: true, rubato: 0, quotes: ['hymn'],
+    eraWin: [0.1, 0.95], fx: { dly: 2.4, verb: 1.2 },
+    orch: true, holdLow: false, hall: 'musikverein', subBass: 0.6,
+    inst: { pad: 'strings', pad2: 'analog', pad3: 'air', bass: 'subSwell', lead: { p: 'synthSyn', bright: 5 }, lead2: 'cellos', lead3: { p: 'synthSyn', bright: 5 }, lead4: 'tpts', arp: { p: 'seqSyn', att: 0.012, q: 5 },   /* (a 12 ms attack: the 3 ms one clicked where the signal enters over near-silence) */ arp2: 'glass', bell: 'crystal', bell2: 'strings', choir: 'choirMenAhNew', choir2: 'choirOoh', choir3: 'choirMenOld' },
+    mix: { arp: 1.2, bell: 1.0, lead: 1.5, choir: 1.3 },
+    sends: { arp: { verb: 0.12, stage: 0.2, dly: 0.45 }, bell: { verb: 0.3, stage: 0.1, dly: 0.6 } },
+    ph: {
+      K2: '@hymn.K x2', H1: '@hymn.H1', H2: '@hymn.H2',
+      SG1: '8:1.5 7:.5 5:2 | 3:1.5 4:.5 5:2 | 6:1.5 5:.5 3:2 | 1:4',             // the signal's motif: down from the octave, up to the fifth, home
+      SG2: '10:1.5 9:.5 7:2 | 8:1.5! 9:.5 10:2 | 9:1.5 8:.5 7:1 6:1 | 7:4',      // its answer, over the relative major and the flat seventh
+    },
+    sec: [
+      { n: 'void', bars: 4, cres: [0.25, 0.4], prog: 'i:4', pad2: { p: 'swell', n: 3, reg: [55, 72], vel: 0.5 }, pad3: { p: 'swell', n: 2, reg: [72, 88], vel: 0.35 }, bass: { pat: '1---', pedal: true, vel: 0.7 },
+        bell: { dens: 0.05, res: 1, reg: [84, 100], vel: 0.3 }, choir2: { n: 2, reg: [60, 72], vel: 0.25, soft: true, att: 4 },
+        drums: { boom: ['x...............', '................', '................', '................'], whisper: ['................', '........x.......', '................', 'x...............'], vel: 0.5 } },
+      { n: 'signal', bars: 8, lv: 0.55, prog: 'i:2 bVI:2 | bIII:2 bVII:2', arp: { pat: '0.2.1.3.0.2.3.1.', res: 4, vel: 0.32, reg: [60, 79], gate: 0.5 },
+        pad2: { p: 'sus', n: 3, reg: [55, 72], vel: 0.5 }, pad3: { p: 'swell', n: 2, reg: [72, 88], vel: 0.3 }, bass: { pat: '1---', vel: 0.7 }, bell: { dens: 0.06, res: 1, reg: [84, 100], vel: 0.3 }, choir2: { n: 2, reg: [60, 72], vel: 0.15, soft: true } },
+      { n: 'signal2', bars: 8, lv: 0.62, prog: 'i:2 bVI:2 | bIII:2 bVII:2', arp: { pat: '0.2.1.3.0.2.3.1.', res: 4, vel: 0.32, reg: [60, 79], gate: 0.5 }, arp2: { pat: '....0...2...1...', res: 4, vel: 0.2, reg: [72, 91], gate: 0.6 },
+        pad2: { p: 'sus', n: 3, reg: [55, 72], vel: 0.48 }, bass: { pat: '1.1.1.1.1.1.1.1.', inst: 'moogSyn', vel: 0.45 }, lead: { ph: 'SG1 SG2', vel: 0.55, shape: 0.35 },
+        bell: { dens: 0.05, res: 1, reg: [84, 100], vel: 0.28 }, choir2: { n: 2, reg: [60, 72], vel: 0.28, soft: true } },
+      { n: 'contact', bars: 8, lv: 0.7, prog: 'i i bVII bVI | i i bVI V', arp: { pat: '0.2.1.3.0.2.3.1.', res: 4, vel: 0.28, reg: [60, 79], gate: 0.5 },
+        pad: { p: 'sus', n: 3, reg: [55, 72], vel: 0.45 }, pad2: { p: 'sus', n: 3, reg: [55, 72], vel: 0.4 }, bass: { pat: '1---', inst: { p: 'deep', att: 0.8, rel: 2 }, vel: 0.7 },
+        lead: { ph: 'K2', inst: 'horn', vel: 0.85, swell: 0.35, shape: 0.3 }, lead3: { ph: 'K2', oct: 1, vel: 0.35 }, bell2: { ph: '@counter', reg: [67, 84], vel: 0.45 },
+        choir: { n: 3, reg: [48, 62], vel: 0.5 }, choir3: { p: 'sus', n: 3, reg: [38, 52], vel: 0.42, tie: true }, timp: { p: 'hits', vel: 0.4, roll: 1 }, bell: { dens: 0.04, res: 1, reg: [84, 100], vel: 0.26 } },
+      { n: 'contact2', bars: 8, cres: [0.74, 0.86], prog: 'i i bVII bVI | i i bVI V', arp: { pat: '0123210123210123', res: 4, vel: 0.28, reg: [60, 79], gate: 0.5 },
+        pad: { p: 'sus', n: 4, reg: [55, 76], vel: 0.5 }, pad2: { p: 'sus', n: 3, reg: [55, 72], vel: 0.4 }, bass: { pat: '1.1.1.1.1.1.1.1.', inst: 'moogSyn', vel: 0.5 },
+        lead: { ph: 'K2', inst: 'horn', vel: 0.9, swell: 0.35, shape: 0.3 }, lead4: { ph: 'K2', vel: 0.5 }, lead3: { ph: 'K2', oct: 1, vel: 0.38 }, bell2: { ph: '@counter', reg: [67, 84], vel: 0.5 },
+        choir: { n: 3, reg: [48, 62], vel: 0.6 }, choir2: { n: 3, reg: [64, 79], vel: 0.45 }, choir3: { p: 'sus', n: 3, reg: [38, 52], vel: 0.45, tie: true }, timp: { p: 'two', vel: 0.45 } },
+      { n: 'crest', bars: 8, cres: [0.95, 1.06], prog: 'i | bVII:.5 bVI:.5 | i | iv:.5 V:.5 | i | v:.5 i:.5 | bVI:.5 bVII:.5 | i', arp: { pat: '0123210123210123', res: 4, vel: 0.3, reg: [60, 79], gate: 0.5 },
+        pad: { p: 'sus', n: 4, reg: [55, 79], vel: 0.55 }, pad2: { p: 'sus', n: 3, reg: [55, 72], vel: 0.45 }, bass: { pat: '1.1.1.1.1.1.1.1.', inst: 'moogSyn', vel: 0.55 },
+        lead: { ph: 'H1 H2', inst: 'horn', vel: 0.95, shape: 0.25 }, lead4: { ph: 'H1 H2', vel: 0.6 }, lead3: { ph: 'H1 H2', oct: 1, vel: 0.4 }, bell2: { ph: '@counter', reg: [67, 86], vel: 0.5 },
+        choir: { n: 3, reg: [48, 62], vel: 0.72 }, choir2: { n: 3, reg: [64, 79], vel: 0.55 }, choir3: { p: 'sus', n: 3, reg: [38, 52], vel: 0.5, tie: true }, timp: { p: 'two', vel: 0.5 },
+        drums: { boom: ['x...............', '................', '................', '................', 'x...............', '................', '................', '................'], tam: ['x...............', '................', '................', '................', '................', '................', '................', '................'], vel: 0.6 } },
+      { n: 'still', bars: 4, lv: 0.4, prog: 'bVI:2 bVII:2', pad2: { p: 'swell', n: 3, reg: [55, 72], vel: 0.42 }, pad3: { p: 'swell', n: 2, reg: [72, 88], vel: 0.4 }, bass: { pat: '1---', pedal: true, vel: 0.6 },
+        choir: { n: 3, reg: [48, 60], vel: 0.55, soft: true }, choir3: { p: 'sus', n: 3, reg: [38, 52], vel: 0.45, tie: true }, bell: { dens: 0.04, res: 1, reg: [84, 100], vel: 0.26 },
+        drums: { whisper: ['....x...........', '................', '..........x.....', '................'], vel: 0.45 } },
+      { n: 'return', bars: 8, lv: 0.68, prog: 'i:2 bVI:2 | bIII:2 bVII:2', arp: { pat: '0.2.1.3.0.2.3.1.', res: 4, vel: 0.3, reg: [60, 79], gate: 0.5 }, arp2: { pat: '....0...2...1...', res: 4, vel: 0.2, reg: [72, 91], gate: 0.6 },
+        pad: { p: 'sus', n: 3, reg: [55, 72], vel: 0.4 }, pad2: { p: 'sus', n: 3, reg: [55, 72], vel: 0.45 }, bass: { pat: '1---', vel: 0.7 },
+        lead: { ph: 'SG1 SG2', vel: 0.55, shape: 0.35 }, lead2: { ph: '@', oct: -1, vel: 0.45, shape: 0.35 }, choir2: { n: 3, reg: [62, 76], vel: 0.4, soft: true }, bell: { dens: 0.06, res: 1, reg: [84, 100], vel: 0.3 } },
+      { n: 'out', bars: 8, cres: [0.5, 0.25], prog: 'i:2 bVI:2 | i:4', arp: { pat: ['0.2.1.3.0.2.3.1.', '0.2.1.3.0.2.3.1.', '0...1...2...3...', '0...1...2...3...', '0.......2.......', '0.......2.......', '0...............', '................'], res: 4, vel: 0.28, reg: [60, 79], gate: 0.5 },
+        pad2: { p: 'swell', n: 3, reg: [55, 72], vel: 0.45 }, pad3: { p: 'swell', n: 2, reg: [72, 88], vel: 0.35 }, bass: { pat: '1---', pedal: true, vel: 0.65 }, bell: { dens: 0.05, res: 1, reg: [84, 100], vel: 0.28 },
+        drums: { whisper: ['................', '................', '........x.......', '................', '................', 'x...............', '................', '................'], vel: 0.4 } },
+    ],
+  });
+
+  // Homeworld (the twenty-fifth piece): a light piano and the orchestra, in E-flat. The piano alone first, its broken chords and the left
+  // hand's open fifths; a flute's tune over it with the strings far back; the tune again in a solo cello; the horn brings the commonwealth's
+  // climb (the second leitmotif) over the piano's struck chords, a clarinet answering and the men humming; the piano alone; the violins
+  // take the tune with a flute above them and the choir beneath; the piano closes alone.
+  Track('galaxy25', {
+    desc: 'Calm exploration, homeworld: a light piano with the orchestra — the piano alone, a flute\'s tune over its broken chords, the tune in a solo cello, the horn bringing the commonwealth\'s climb over the piano\'s chords with the men humming, the violins taking the tune with the choir beneath, the piano closing alone',
+    tags: { solitude: 0.5, contact: 0.35, tension: 0, war: 0, grief: 0.1, grandeur: 0.25, energy: 0.3, dark: 0.05 },
+    bpm: 66, trim: 4.0, root: 'Eb', mode: 'major', loopFrom: 'A', tens: false, gentle: true, rubato: 0.01, quotes: ['procession'],
+    eraWin: [0, 0.7], orch: true, holdLow: false, hall: 'musikverein',
+    inst: { pad: 'strings', pad2: 'violas', pad3: 'piano', bass: 'deep', lead: 'flute', lead2: 'flute', arp: 'piano', bell2: 'flute', choir: 'choirMenNew', choir2: 'choirOoh', choir3: 'choirMenOld' },
+    mix: { arp: 1.3, pad: 1.0, lead: 1.4, choir: 1.1 },
+    ph: {
+      PA: '@procession.A1', PB: '@procession.A2',
+      HM1: '3:2 5:1 6:1 | 6:3 5:1 | 4:2 6:2 | 5:4',              // the tune: up through the chord, the sixth, and a half close
+      HM2: '3:2 5:1 8:1 | 8:3 7:1 | 6:2 4:1 2:1 | 5:4',          // its answer, up to the octave, to the dominant
+      HM3: '3:2 5:1 8:1 | 8:3 6:1 | 5:2 4:1 2:1 | 1:4',          // the answer that comes home
+      HE: '3:2 5:1 6:1 | 6:3 5:1 | 4:2 6:2 | 5:4 | 3:8',         // the piano's last word
+    },
+    sec: [
+      { n: 'intro', bars: 4, cres: [0.35, 0.45], prog: 'I:2 IV:2', arp: { pat: '0.2.1.2.0.2.1.2.', res: 4, vel: 0.4, reg: [51, 72], gate: 2.0 },
+        pad3: { p: 'stab', pat: 'x.......x.......', n: 2, reg: [39, 55], vel: 0.42, gate: 1.8, open: true } },
+      { n: 'A', bars: 8, lv: 0.5, prog: 'I vi IV V | I vi ii V', arp: { pat: '0.2.1.2.0.2.1.2.', res: 4, vel: 0.4, reg: [51, 72], gate: 2.0 },
+        pad3: { p: 'stab', pat: 'x.......x.......', n: 2, reg: [39, 55], vel: 0.42, gate: 1.8, open: true }, pad: { p: 'swell', n: 3, reg: [55, 72], vel: 0.3 },
+        bass: { pat: '1---', inst: { p: 'deep', att: 1.0, rel: 2.2 }, vel: 0.45 }, lead: { ph: 'HM1 HM2', vel: 0.6, shape: 0.35, swell: 0.2 } },
+      { n: 'A2', bars: 8, lv: 0.56, prog: 'I vi IV V | I vi ii V', arp: { pat: '0.2.1.2.0.2.1.2.', res: 4, vel: 0.4, reg: [51, 72], gate: 2.0 },
+        pad3: { p: 'stab', pat: 'x.......x.......', n: 2, reg: [39, 55], vel: 0.42, gate: 1.8, open: true }, pad2: { p: 'sus', n: 3, reg: [52, 67], vel: 0.4 },
+        bass: { pat: '1---', inst: { p: 'deep', att: 1.0, rel: 2.2 }, vel: 0.5 }, lead: { ph: 'HM1 HM2', inst: 'vcSolo', oct: -1, vel: 0.8, shape: 0.35 }, bell2: { ph: '@counter', reg: [72, 86], vel: 0.35 } },
+      { n: 'B', bars: 8, lv: 0.6, prog: 'I I IV I | I vi IV V', pad3: { p: 'stab', pat: 'x.......x.......', n: 4, reg: [48, 67], vel: 0.45, gate: 1.8 },
+        pad: { p: 'sus', n: 3, reg: [55, 72], vel: 0.3 }, bass: { pat: '1---', inst: { p: 'deep', att: 0.8, rel: 2 }, vel: 0.55 }, lead: { ph: 'PA PB', inst: 'hornSolo', vel: 0.75, shape: 0.35, swell: 0.3 },
+        bell2: { ph: '@counter', inst: 'clarinet', reg: [55, 70], vel: 0.4 }, choir: { n: 3, reg: [48, 60], vel: 0.36, soft: true }, choir3: { p: 'sus', n: 3, reg: [38, 52], vel: 0.28, tie: true } },
+      { n: 'still', bars: 4, lv: 0.55, prog: 'IV:2 I:2', arp: { pat: '0...2...1...3...', res: 4, vel: 0.4, reg: [51, 74], gate: 2.2 },
+        pad3: { p: 'stab', pat: 'x...............', n: 2, reg: [39, 55], vel: 0.4, gate: 2.5, open: true }, pad: { p: 'swell', n: 3, reg: [55, 72], vel: 0.2 } },   // (a little louder and a faint string bed: alone it fell 12 LU under the horn's section)
+      { n: 'A3', bars: 8, cres: [0.62, 0.72], prog: 'I vi IV V | I IV V I', arp: { pat: '0.2.1.2.0.2.1.2.', res: 4, vel: 0.4, reg: [51, 72], gate: 2.0 },
+        pad3: { p: 'stab', pat: 'x.......x.......', n: 2, reg: [39, 55], vel: 0.38, gate: 1.8, open: true }, pad2: { p: 'sus', n: 3, reg: [52, 67], vel: 0.4 },
+        bass: { pat: '1---', inst: { p: 'deep', att: 0.8, rel: 2 }, vel: 0.55 }, lead: { ph: 'HM1 HM3', inst: 'strings', vel: 0.7, shape: 0.35 }, lead2: { ph: '@', oct: 1, vel: 0.35, shape: 0.35 },
+        choir: { n: 3, reg: [48, 60], vel: 0.4, soft: true }, choir2: { n: 3, reg: [62, 76], vel: 0.32, soft: true }, choir3: { p: 'sus', n: 3, reg: [38, 52], vel: 0.28, tie: true } },
+      { n: 'E', bars: 6, cres: [0.55, 0.38], prog: 'I vi | IV V | I:2', arp: { pat: '0...2...1...3...', res: 4, vel: 0.35, reg: [51, 72], gate: 2.2 },
+        pad3: { p: 'stab', pat: 'x.......x.......', n: 2, reg: [39, 55], vel: 0.38, gate: 1.8, open: true }, lead: { ph: 'HE', inst: 'piano', vel: 0.55 }, pad: { p: 'swell', n: 3, reg: [55, 72], vel: 0.2 } },   // (a faint string bed under the piano's last word: alone it fell 13 LU under the return)
+    ],
+  });
+
 
   Music._hitsVariant('galaxy9'); Music._hitsVariant('galaxy10');   // the war-time readings of the rare pieces
 

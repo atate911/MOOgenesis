@@ -274,7 +274,8 @@
     pizz: smp('strEnsPizz', 0.5, { rel: 0.4 }, 'pizz'), kora: smp('strEnsPizz', 0.45, { rel: 0.5 }, 'kora'), stab: smp('brassStac', 1.3, { ring: true }, 'stab'),
     strOst: smp('strEnsSpic', 0.5, { ring: true }, 'pizz'),
     marimba: smp('marimba', 0.45, { rel: 0.6, hold: 0.1 }, 'marimba'),
-    harp: smp('harp', 0.8, { rel: 1.3, hold: 0.3, hp: 90, eq: [[6000, 1.5, 'hs']] }, 'harp'), glassHarm: smp('harp', 0.7, { rel: 1.3, hold: 0.3 }, 'harp'),
+    harp: smp('harp', 0.8, { rel: 1.3, hold: 0.3, hp: 90, eq: [[6000, 1.5, 'hs']] }, 'harp'),
+    piano: smp('pianoIowa', 0.5, { rel: 1.0, hold: 0.8, hp: 40 }, 'harp'),   // the Iowa Steinway (tools/samples/piano.py): three dynamics, the note's own decay; struck, so never tied glassHarm: smp('harp', 0.7, { rel: 1.3, hold: 0.3 }, 'harp'),
     // bells: celeste (glass), glockenspiel (bell), crotales (crystal, shimmer), tubular chimes (chime)
     glass: smp('celeste', 0.5, { rel: 1.4, hold: 0.4, hp: 300, eq: [[8000, 1.5, 'hs']] }, 'glass'), bell: smp('glock', 0.5, { rel: 1.6, hold: 0.4, hp: 400, eq: [[8000, 1.5, 'hs']] }, 'bell'), crystal: smp('crotales', 0.42, { rel: 2.0, hold: 0.5, hp: 600, eq: [[8000, 2, 'hs']] }, 'crystal'),
     shimmer: smp('crotales', 0.38, { rel: 1.4, hold: 0.3 }, 'shimmer'), vibes: smp('celeste', 0.42, { rel: 1.2, hold: 0.3 }, 'vibes'), chime: smp('chimes', 0.42, { rel: 2.2, hold: 0.5, hp: 150, eq: [[8000, 1.5, 'hs']] }, 'chime'),
@@ -293,7 +294,7 @@
   // the sounding range of each recording (MIDI, C4 = 60): what the section or the player can give. A pad, choir, arpeggio or sparkle
   // keeps its register inside it; a written line folds a stray note by an octave, as a player would. The basses have the C extension.
   const SET_RANGE = { choirHum: [52, 79], choirOoh: [52, 78], cantor: [43, 76], strEns: [28, 100], strEnsTrem: [28, 100], vln1Trem: [55, 100], vlaSus: [48, 88], vcSus: [36, 84], vcTrem: [36, 84], cbSus: [24, 60], cbPizz: [24, 60], subBass: [24, 60],
-    strEnsPizz: [28, 96], strEnsSpic: [28, 96], harp: [24, 103], marimba: [36, 96], celeste: [60, 108], glock: [79, 108], crotales: [84, 108], chimes: [60, 79],
+    strEnsPizz: [28, 96], strEnsSpic: [28, 96], harp: [24, 103], pianoIowa: [31, 101], marimba: [36, 96], celeste: [60, 108], glock: [79, 108], crotales: [84, 108], chimes: [60, 79],
     hornSus: [41, 81], hornSolo: [41, 81], brassEns: [40, 86], brassStac: [40, 86], tptSus: [52, 86], tptSolo: [52, 86], lowBrass: [28, 65], tbnSus: [40, 72], tubaSus: [26, 65],
     flute: [60, 96], fluteSus: [60, 96], altoFlute: [55, 91], oboe: [58, 91], corAnglais: [52, 81], clarinet: [50, 91], bassoon: [34, 77],
     vlnSolo: [55, 100], vlaSolo: [48, 88], vcSolo: [36, 81], cbSolo: [28, 62], hornIowa: [34, 77], tbnSolo: [40, 72], bassTbn: [28, 62], tubaIowa: [24, 60], tptIowa: [52, 86], bassClar: [38, 79], clarIowa: [50, 91], altoFluteIowa: [55, 91], fluteIowa: [60, 96], oboeIowa: [58, 91], bassoonIowa: [34, 77], pipes: [65, 91], pipesDrone: [40, 60],
@@ -1444,14 +1445,14 @@
   // (the brass, the percussion and the choirs sit nearer than a concert hall would put them: the user heard the timpani, the drums, the
   // trumpets and the men's choir buried at the back of the stage; the game's music features them)
   const SEATS = { vln1: [-6, 2.5, 0.45], vln2: [-2.8, 4.2, 0.4], vla: [2.8, 4.2, 0.4], vc: [5.6, 3, 0.45], cb: [8.2, 5.8, 0.35], solo: [-1.6, 0.8, 0.12], soloVc: [1.6, 1.1, 0.12], cantor: [0, 1, 0.12],
-    harp: [-8.6, 6, 0.2], cel: [-6.6, 8, 0.2], fl: [-1.8, 7, 0.18], ob: [1.8, 7, 0.18], cl: [-1.8, 8.8, 0.18], bn: [1.8, 8.8, 0.18],
+    harp: [-8.6, 6, 0.2], piano: [-3.4, 3.6, 0.25], cel: [-6.6, 8, 0.2], fl: [-1.8, 7, 0.18], ob: [1.8, 7, 0.18], cl: [-1.8, 8.8, 0.18], bn: [1.8, 8.8, 0.18],
     hn: [-5, 9, 0.35], tpt: [0.6, 9.2, 0.28], tbn: [3.8, 9.6, 0.3], tuba: [6.3, 10.2, 0.18], timp: [-1.2, 10, 0.3], perc: [3.6, 10.5, 0.4], glock: [-4, 13.2, 0.2],
     women: [-4.5, 12, 0.55], men: [4.5, 12, 0.55], organ: [0, 17.6, 0.8], back: [0, 14, 0.85], synth: [0, 9, 1] };   // synth: the electronic layer, wide around the orchestra rather than in a seat
   function seatOf(smp, m) {
     const t = re => re.test(smp);
     if (t(/^strEns/)) return m >= 69 ? 'vln1' : m >= 62 ? 'vln2' : m >= 55 ? 'vla' : m >= 43 ? 'vc' : 'cb';
     if (t(/^vlnSolo/)) return 'solo'; if (t(/^(vlaSolo|vcSolo)/)) return 'soloVc'; if (t(/^vln/)) return 'vln1'; if (t(/^vla/)) return 'vla'; if (t(/^vc/)) return 'vc'; if (t(/^(cb|subBass)/)) return 'cb';
-    if (t(/^harp/)) return 'harp'; if (t(/^celeste/)) return 'cel'; if (t(/^(glock|crotales)/)) return 'glock'; if (t(/^(chimes|marimba)/)) return 'perc';
+    if (t(/^harp/)) return 'harp'; if (t(/^piano/)) return 'piano'; if (t(/^celeste/)) return 'cel'; if (t(/^(glock|crotales)/)) return 'glock'; if (t(/^(chimes|marimba)/)) return 'perc';
     if (t(/^(flute|fluteSus|fluteIowa|altoFlute)/)) return 'fl'; if (t(/^(oboe|corAnglais)/)) return 'ob'; if (t(/^(clar|bassClar)/)) return 'cl'; if (t(/^bassoon/)) return 'bn';
     if (t(/^horn/)) return 'hn'; if (t(/^tpt/)) return 'tpt'; if (t(/^(tbn|bassTbn)/)) return 'tbn'; if (t(/^tuba/)) return 'tuba';
     if (t(/^brass/)) return m >= 67 ? 'tpt' : m >= 55 ? 'hn' : 'tbn'; if (t(/^lowBrass/)) return m && m < 45 ? 'tuba' : 'tbn';
@@ -1466,7 +1467,7 @@
   const SEAT_EQ = {
     vln1: [180, [[350, -2, 1], [3000, 0.5, 0.9], [9000, 1, 'hs']]], vln2: [160, [[350, -2, 1], [2500, 0.5, 0.9]]],   /* (the violins' edge: the master's presence lift already gives them their brilliance) */ solo: [190, [[400, -1.5, 1], [3200, 2, 0.9]]],
     vla: [110, [[250, -2, 1], [1600, 1.5, 1]]], vc: [55, [[300, -2.5, 1.1], [1200, 1.5, 1], [6000, 1, 'hs']]], soloVc: [60, [[300, -2, 1.1], [1400, 2, 1]]], cb: [30, [[90, 1, 1], [250, -3, 1], [2200, 1.5, 1]]],   // (the bow's presence: a bass heard as an instrument, not a rumble)
-    harp: [110, [[300, -2, 1], [3000, 1.5, 1]]], cel: [250, []], glock: [500, []],
+    harp: [110, [[300, -2, 1], [3000, 1.5, 1]]], piano: [40, [[250, -1.5, 1], [3200, 1, 1]]], cel: [250, []], glock: [500, []],
     fl: [240, [[3500, 1, 1]]], ob: [200, [[1100, -1.5, 1.2], [3000, 1, 1]]], cl: [140, [[350, -1.5, 1]]], bn: [50, [[300, -2, 1.1], [1300, 1, 1]]],
     hn: [75, [[250, -2.5, 1], [800, 1, 1], [3500, -1, 'hs']]], tpt: [150, [[300, -1.5, 1], [1500, 1, 1], [2800, 1.5, 1]]], tbn: [60, [[250, -2.5, 1], [1100, 1, 1]]], tuba: [26, [[200, -2, 1], [2500, -4, 'hs']]],
     timp: [38, [[220, -2.5, 1], [3000, 4, 0.9]]], perc: [60, [[350, -2, 1], [4000, 1.5, 1]]],
@@ -2000,7 +2001,7 @@
     hornSus: 'brass', hornSolo: 'brass', brassEns: 'brass', brassStac: 'brass', tptSus: 'brass', tptSolo: 'brass', lowBrass: 'brass', tbnSus: 'brass',
     flute: 'winds', altoFlute: 'winds', fluteSus: 'winds', oboe: 'winds', corAnglais: 'winds', clarinet: 'winds', bassoon: 'winds',
     vlnSolo: 'strings', vlaSolo: 'strings', vcSolo: 'strings', cbSolo: 'strings', hornIowa: 'brass', tbnSolo: 'brass', bassTbn: 'brass', tubaIowa: 'brass', tptIowa: 'brass', bassClar: 'winds', clarIowa: 'winds', altoFluteIowa: 'winds', fluteIowa: 'winds', oboeIowa: 'winds', bassoonIowa: 'winds', pipes: 'winds', pipesDrone: 'winds',
-    strEnsPizz: 'pluck', strEnsSpic: 'pluck', harp: 'pluck', marimba: 'pluck', celeste: 'bells', glock: 'bells', crotales: 'bells', chimes: 'bells',
+    strEnsPizz: 'pluck', strEnsSpic: 'pluck', harp: 'pluck', pianoIowa: 'pluck', marimba: 'pluck', celeste: 'bells', glock: 'bells', crotales: 'bells', chimes: 'bells',
     chorus: 'choir', chorusMen: 'choir', chorusWomen: 'choir', choirHum: 'choir', choirOoh: 'choir', cantor: 'choir', padGlass: 'synth', padSerrie: 'synth', padAir: 'synth', organ: 'synth', organSoft: 'synth' };
   const V_FAMILY = { pad: 'synth', bass: 'low', brass: 'brass', flute: 'winds', pluck: 'pluck', bell: 'bells', chime: 'bells', choir: 'choir', drone: 'synth' };
   const SUSTAIN = { pad: 1, pad2: 1, choir: 1, choir2: 1 };

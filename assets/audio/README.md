@@ -27,6 +27,9 @@ Provenance
   sample cutting Elan Hickler), **CC0 1.0** (public domain). Source: https://github.com/sgossner/VSCO-2-CE.
 - Analogue ensemble pads and the sub bass: synthesized for this game by `tools/samples/synth.py` (nine-voice stereo unison with
   per-voice drift, a slowly breathing four-pole lowpass, tape-like saturation and a wide three-tap chorus).
+- The piano (`pianoIowa`): the University of Iowa Musical Instrument Samples' Steinway, every third semitone from A1 to E-flat 7 at pp,
+  mf and ff, built by `tools/samples/piano.py` (attack found, trimmed to the note's own decay, mono from the stronger microphone). The
+  Iowa recordings may be used for any project without restriction (theremin.music.uiowa.edu/MIS.html).
 
 Rebuild: `python3 tools/samples/build.py --sso "/path/to/sso/Sonatina Symphonic Orchestra" --vsco /path/to/VSCO-2-CE --out assets/audio`
 (needs ffmpeg + numpy; about 6 minutes). `calib.mp3` carries one impulse at 0.100 s so the browser can measure its MP3 decoder delay

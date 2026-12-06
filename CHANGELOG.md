@@ -5,6 +5,11 @@ Versions follow `MAJOR.MINOR.PATCH`; the live version is the `VERSION` file.
 
 ## Unreleased
 
+- Two new map pieces in the score's style: The Signal (galaxy24, C minor), the orchestra and the analogue sky together (a synth
+  sequence, analogue pads, sub-bass swells, deep booms, whispered noise, crotales in a long delay, a synth lead; the horns answer with
+  the hymn's call, the choir and the old men beneath), and Homeworld (galaxy25, E-flat), a light piano with the orchestra (a flute's,
+  a cello's and the violins' tune over its broken chords; the horn brings the commonwealth's climb). Both in the map's programme,
+  Homeworld in the early years' too. The library gains a piano: the University of Iowa Steinway (`piano`, three dynamics).
 - GNN airs a little more often: about one bulletin in 18 turns instead of one in 27 (six AI-played games, 1,119 turns), and the
   long silences (40 to 136 turns) are capped. The broadcast filter is unchanged; a quiet-spell rule is added: when nothing has aired
   for 15 turns and nothing airs this turn, the desk takes one story off the wire, the weightiest archived item of the turn (an
