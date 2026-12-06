@@ -22,7 +22,7 @@
     'galaxy23': {A1: {arp: 0.092, choir: 0.881}, A2: {arp: 0.115, bass: 0.293, choir: 0.921, pad: 0.96}, E: {arp: 0.095, choir: 0.91}},
     'galaxy13': {W1: {pad: 0.064, bass: 0.348}, W2: {arp: 0.182, pad: 0.033, bass: 0.429}, H: {pad: 0.135, bass: 0.79}, mid: {pad: 0.299, choir: 0.436, bass: 0.456}, W3: {arp: 0.446, pad: 0.297, bass: 0.956}, dawn: {pad: 0.151, bass: 0.501, choir: 0.849}},
     'galaxy20': {M1: {pad: 0.262, bass: 0.242}, M2: {pad: 0.365, bass: 0.377}, trio: {arp: 0.351, pad: 0.308, bass: 0.453, choir: 0.96}, M3: {pad: 0.385, choir: 0.734, bass: 0.922}, M4: {pad: 0.389, bass: 0.694}, still: {pad: 0.174}},
-    'galaxy21': {S1: {arp: 0.148, bass: 0.388, pad: 0.679}, S2: {arp: 0.224, pad: 0.312, bass: 0.402, choir: 0.568}, L: {arp: 0.527, pad: 0.717, bass: 0.516}, still: {pad: 0.353, choir: 0.637}, S3: {arp: 0.287, pad: 0.251, bass: 0.135, choir: 0.782}, L2: {pad: 0.278, bass: 0.154, arp: 0.467}, E: {arp: 0.342, bass: 0.7}},
+    'galaxy21': {S1: {arp: 0.148}, S2: {arp: 0.224, choir: 0.568}, L: {arp: 0.527}, still: {choir: 0.637}, S3: {arp: 0.287, choir: 0.782}, L2: {arp: 0.467}, E: {arp: 0.342}},
     'galaxy22': {men: {pad: 0.42, bass: 0.365, choir: 0.478}, satb: {bass: 0.309, choir: 0.313, pad: 0.469}, organ: {pad: 0.109, bass: 0.073}, satb2: {pad: 0.091, bass: 0.127, choir: 0.179, arp: 0.217}, still: {pad: 0.317, choir: 0.314}, crest: {pad: 0.241, bass: 0.155, choir: 0.241, drums: 0.603}, amen: {pad: 0.214, bass: 0.389, choir: 0.369}},
     'galaxy7': {A1: {arp: 0.06, pad: 0.311}, B: {arp: 0.06, pad: 0.166}, A2: {arp: 0.043, pad: 0.209}, C: {arp: 0.057, pad: 0.38}, B2: {arp: 0.042, pad: 0.208, choir: 0.941}, E: {arp: 0.045, pad: 0.24}, breath: {pad: 0.053}},
     'galaxy8': {A1: {bass: 0.567, pad: 0.271}, B: {bass: 0.774}, A2: {pad: 0.517, bass: 0.656}},
@@ -45,7 +45,7 @@
     // features (the Vigil's choir at 0.18, Noon's low brass at 0.15, the Procession's drums at 0.17): no part comes down more than about
     // 7 dB, the drums 3 dB, the choir 4.5 dB
     const FLOOR = { drums: 0.7, choir: 0.6 };
-    const b = BAL[id]; if (b) for (const sec of def.sec || []) if (b[sec.n]) { const k = {}; for (const bus in b[sec.n]) k[bus] = Math.max(b[sec.n][bus], FLOOR[bus] || 0.45); sec.mixK = Object.assign({}, sec.mixK || {}, k); }
+    const b = BAL[id]; if (b) for (const sec of def.sec || []) if (b[sec.n]) { const k = {}; for (const bus in b[sec.n]) k[bus] = Math.max(b[sec.n][bus], FLOOR[bus] || 0.45); sec.mixK = Object.assign({}, k, sec.mixK || {}); }   // (a section's own written balance wins over the measured one)
     delete def.id; Track(id, def); return def;
   }
   const E16 = '................';
@@ -720,8 +720,8 @@
     quotes: ['procession', 'hymn'],
     orch: true, holdLow: false, hall: 'musikverein', bpm: 76, trim: 3.8, root: 'D', mode: 'major', loopFrom: 'cell1', tens: false, gentle: true, rubato: 0, eraWin: [0, 0.55], mix: { lead: 1.5, pad: 0.85, arp: 0.8, bass: 0.7 },
     forms: [['cell1', 'cell2', 'add', 'full', 'thin', 'full2', 'out'], ['cell1', 'add', 'thin', 'cell2', 'full', 'out'], ['cell1', 'cell2', 'thin', 'add', 'full2', 'out']],
-    alts: [{}, { lead: 'oboe', lead2: 'vibes' }, { lead: 'clarinet', arp: 'pizz' }], eraAlts: { pad2: 'cellos', lead: 'cello', choir: 'choirMen' },
-    inst: { pad: 'violas', pad2: 'air', bass: 'pulse', lead: 'flute', lead2: 'bell', bell: 'bell', arp: 'marimba', arp2: 'harp', choir: 'choirWomen', choir2: 'choirMen' },
+    alts: [{}, { lead: 'oboe', lead2: 'vibes' }, { lead: 'clarinet', arp: 'pizz' }], eraAlts: { pad2: 'cellos', lead: 'cello', choir: 'choirMenNew' },
+    inst: { pad: 'violas', pad2: 'air', bass: 'pulse', lead: 'flute', lead2: 'bell', bell: 'bell', arp: 'marimba', arp2: 'harp', choir: 'choirOoh', choir2: 'choirMenNew' },
     ph: {
       CE4: '1:.5 2:.5 3:1 5:2 | r:4 | 1:.5 2:.5 3:1 5:2 | r:4',                                            // a cell from the commonwealth's climb (the second leitmotif), beside the hymn's
       SV3: '1:3 2:1 | 3:2 5:2 | 6:3 1:1 | 3:2 2:2!',                                                     // the chart drawn toward the climb
@@ -733,17 +733,17 @@
     },
     sec: [
       { n: 'pulse', bars: 4, cres: [0.5, 0.6], prog: 'IM7:2 IVM7:2', pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: 'x.x.x.x.', n: 3, reg: [55, 74], vel: 0.36, gate: 0.6 }, arp: { pat: '0.1.2.1.', res: 2, vel: 0.10, reg: [60, 81], gate: 0.5 } },
-      { n: 'cell1', bars: 8, lv: 0.64, prog: 'IM7:2 vi7:2 | IVM7:2 V:2', pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: 'x.x.x.x.', n: 3, reg: [55, 74], vel: 0.38, gate: 0.6 }, arp: { pat: '0.1.2.1.', res: 2, vel: 0.11, reg: [60, 81], gate: 0.5 }, bass: { pat: '1-1-', vel: 0.9 },
+      { n: 'cell1', bars: 8, lv: 0.72, prog: 'IM7:2 vi7:2 | IVM7:2 V:2', pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: 'x.x.x.x.', n: 3, reg: [55, 74], vel: 0.38, gate: 0.6 }, arp: { pat: '0.1.2.1.', res: 2, vel: 0.11, reg: [60, 81], gate: 0.5 }, bass: { pat: '1-1-', vel: 0.9 },
         lead: { ph: ['CE1 CE1', 'CE1 CE2', 'r4 CE1'], vel: 0.70, art: 0.7, shape: 0.35, swell: 0.2 } },
-      { n: 'cell2', bars: 8, lv: 0.68, prog: 'IM7:2 vi7:2 | IVM7:2 V:2', pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: 'x.x.x.x.', n: 3, reg: [55, 74], vel: 0.39, gate: 0.6 }, arp: { pat: '0.1.2.1.', res: 2, vel: 0.11, reg: [60, 81], gate: 0.5 }, bass: { pat: '1-1-', vel: 0.9 },
+      { n: 'cell2', bars: 8, lv: 0.74, prog: 'IM7:2 vi7:2 | IVM7:2 V:2', pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: 'x.x.x.x.', n: 3, reg: [55, 74], vel: 0.39, gate: 0.6 }, arp: { pat: '0.1.2.1.', res: 2, vel: 0.11, reg: [60, 81], gate: 0.5 }, bass: { pat: '1-1-', vel: 0.9 },
         lead: { ph: ['CE1 CE2', 'CE4 CE2', 'CE2 CE1', 'CE1 CE1'], vel: 0.72, art: 0.7, shape: 0.35, swell: 0.2 }, lead2: { ph: ['r2 CE1 r2', 'r6 CE1'], oct: 1, vel: 0.2, skip: 0.3 }, drums: { click: 'x.......x.......', vel: 0.3, skip: 0.5 } },
       { n: 'add', bars: 8, lv: 0.7, prog: 'vi7:2 V/IV:2 | IM7:2 V:2', pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: 'x.x.x.x.', n: 3, reg: [55, 74], vel: 0.39, gate: 0.6 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.4 }, arp: { pat: '0.1.2.1.', res: 2, vel: 0.12, reg: [60, 81], gate: 0.5 }, arp2: { p: 'run', vel: 0.12, reg: [62, 88], gate: 0.7 }, bass: { pat: '1-1-', vel: 0.9 },
         lead: { ph: ['CE3 CE3', 'CE3 r4', 'r4 CE3'], vel: 0.72, art: 0.8, shape: 0.35, swell: 0.2 }, lead2: { ph: ['r1 CE3 r3', 'r8'], oct: 1, vel: 0.2, skip: 0.3 } },
-      { n: 'full', bars: 8, cres: [0.72, 0.82], prog: 'IM7:2 vi9:2 | IVM7:2 V:2', pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: 'x.x.x.x.', n: 3, reg: [55, 74], vel: 0.40, gate: 0.6 }, pad2: { p: 'sus', inst: 'strings', n: 3, reg: [50, 72], vel: 0.5 }, arp: { pat: '0.1.2.1.', res: 2, vel: 0.12, reg: [60, 81], gate: 0.5 }, arp2: { p: 'run', vel: 0.36, reg: [62, 88], gate: 0.7 }, bass: { pat: '1-1-', vel: 0.95 },
+      { n: 'full', bars: 8, cres: [0.72, 0.82], prog: 'IM7:2 vi9:2 | IVM7:2 V:2', mixK: { arp: 0.55, arp2: 0.55, choir: 1.5 }, choir3: OLDM(0.35),   /* (the mallets back, the choir up and the old men under it, as published) */ pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: 'x.x.x.x.', n: 3, reg: [55, 74], vel: 0.40, gate: 0.6 }, pad2: { p: 'sus', inst: 'strings', n: 3, reg: [50, 72], vel: 0.5 }, arp: { pat: '0.1.2.1.', res: 2, vel: 0.12, reg: [60, 81], gate: 0.5 }, arp2: { p: 'run', vel: 0.36, reg: [62, 88], gate: 0.7 }, bass: { pat: '1-1-', vel: 0.95 },
         lead: { ph: ['CE3 CE3', 'CE4 CE3', 'CE1 CE3'], vel: 0.74, art: 0.8, shape: 0.35, swell: 0.2 }, lead2: { ph: ['SV1 SV2', 'SV3 SV2'], inst: 'choirOoh', vel: 0.5, shape: 0.4 }, choir: { n: 3, reg: [62, 79], vel: 0.42 }, choir2: { n: 3, reg: [43, 60], vel: 0.3, soft: true, skip: 0.4 } },
-      { n: 'thin', bars: 8, lv: 0.46, prog: 'IVM7:2 IM7:2 | IM7:2 IVM7:2', pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: 'x...x...x...x...', n: 2, reg: [60, 74], vel: 0.27, gate: 0.6 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.22 }, bass: false,
+      { n: 'thin', bars: 8, lv: 0.5, prog: 'IVM7:2 IM7:2 | IM7:2 IVM7:2', pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: 'x...x...x...x...', n: 2, reg: [60, 74], vel: 0.45, gate: 0.6 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.4 },   // (the bed up: it thinned 8 dB under the published piece's) bass: false,
         lead: { ph: 'FL', inst: 'glass', vel: 0.72, echo: 0.3 }, choir2: { n: 3, reg: [43, 60], vel: 0.1, soft: true } },
-      { n: 'full2', bars: 8, cres: [0.74, 0.84], prog: 'vi7:2 V/IV:1 IVM7:1 | Isus4:1 IM7:1 V:2', pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: 'x.x.x.x.', n: 3, reg: [55, 74], vel: 0.40, gate: 0.6 }, pad2: { p: 'sus', inst: 'strings', n: 3, reg: [50, 72], vel: 0.55 }, arp: { pat: '0.1.2.1.', res: 2, vel: 0.12, reg: [60, 81], gate: 0.5 }, arp2: { p: 'run', vel: 0.36, reg: [62, 88], gate: 0.7 }, bass: { pat: '1-1-', vel: 0.95 },
+      { n: 'full2', bars: 8, cres: [0.74, 0.84], prog: 'vi7:2 V/IV:1 IVM7:1 | Isus4:1 IM7:1 V:2', mixK: { arp: 0.55, arp2: 0.55, choir: 1.5 }, choir3: OLDM(0.35),   /* (the mallets back, the choir up and the old men under it, as published) */ pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: 'x.x.x.x.', n: 3, reg: [55, 74], vel: 0.40, gate: 0.6 }, pad2: { p: 'sus', inst: 'strings', n: 3, reg: [50, 72], vel: 0.55 }, arp: { pat: '0.1.2.1.', res: 2, vel: 0.12, reg: [60, 81], gate: 0.5 }, arp2: { p: 'run', vel: 0.36, reg: [62, 88], gate: 0.7 }, bass: { pat: '1-1-', vel: 0.95 },
         lead: { ph: ['CE3 CE3', 'CE3 r4'], vel: 0.74, art: 0.8, shape: 0.35, swell: 0.2 }, lead2: { ph: 'SV1 SV2', inst: 'choirOoh', vel: 0.52, shape: 0.4 }, bell2: { ph: 'SV1 SV2', inst: 'oboe', vel: 0.4, skip: 0.4, shape: 0.35, swell: 0.2 }, choir: { n: 3, reg: [62, 79], vel: 0.45 }, choir2: { n: 3, reg: [43, 60], vel: 0.36, soft: true } },
       { n: 'out', bars: 8, cres: [0.58, 0.4], prog: 'IM7:2 vi7:2 | IVM7:2 IM7:2', pad: { p: 'pulse', inst: { p: 'violas', att: 0.04, rel: 0.15 }, pat: ['x.x.x.x.', 'x.x.x.x.', 'x.x.x.x.', 'x.x.x.x.', 'x...x...', 'x...x...', 'x.......', 'x.......'], n: 3, reg: [55, 74], vel: 0.33, gate: 0.6 }, arp: { pat: '0.1.2.1.', res: 2, vel: 0.10, reg: [60, 81], gate: 0.5 }, bass: { pat: '1---', vel: 0.85 },
         lead: { ph: ['CE1 S5', 'r4 S5'], vel: 0.64, art: 0.8, shape: 0.35, swell: 0.2 } },
@@ -753,10 +753,10 @@
   piece('galaxy17', {
     desc: 'The middle years, the commonwealth: a canon for woodwinds — an oboe states the procession’s theme alone over a walking bassoon and the horns’ soft chord, a clarinet follows it two bars behind, a flute four bars behind, three voices of one tune; a dialogue between the strains, the men for one phrase, a triangle; no strings but the bassoon; the talk between peoples',
     tags: { solitude: 0.1, contact: 1, tension: 0.1, war: 0, grief: 0, grandeur: 0.4, energy: 0.6, dark: 0 },
-    orch: true, holdLow: false, hall: 'musikverein', bpm: 66, trim: 3.86, root: 'E', mode: 'major', loopFrom: 'theme', tens: false, gentle: true, rubato: 0, eraWin: [0.15, 0.9],
+    orch: true, holdLow: false, hall: 'musikverein', bpm: 66, trim: 5.0, root: 'E', mode: 'major', loopFrom: 'theme', tens: false, gentle: true, rubato: 0, eraWin: [0.15, 0.9],
     forms: [['theme', 'talk', 'canon2', 'canon3', 'still', 'canon3b', 'E'], ['theme', 'canon2', 'talk', 'still', 'canon3', 'E'], ['theme', 'talk', 'canon3', 'still', 'canon2', 'canon3b', 'E']],
-    alts: [{}, { lead: 'flute', lead2: 'oboe', bell2: 'clarinet' }, { lead: 'clarinet', lead2: 'cello', bell2: 'flute' }], eraAlts: { pad2: 'cellos', lead2: 'cello', choir: 'choirMen' },
-    inst: { pad: 'horn', pad2: 'cellos', bass: 'bassoon', lead: 'oboe', lead2: 'clarinet', bell: 'glass', bell2: 'flute', arp: 'harp', choir: 'choirWomen', choir2: 'choirMen' },
+    alts: [{}, { lead: 'flute', lead2: 'oboe', bell2: 'clarinet' }, { lead: 'clarinet', lead2: 'cello', bell2: 'flute' }], eraAlts: { pad2: 'cellos', lead2: 'cello', choir: 'choirMenNew' },
+    inst: { pad: 'horn', pad2: 'cellos', bass: 'bassoon', lead: 'oboe', lead2: 'clarinet', bell: 'glass', bell2: 'flute', arp: 'harp', choir: 'choirOoh', choir2: 'choirMenNew' },
     ph: {
       Q1: '1:3 2:1 | 3:2 5:2', R1: '6:3 5:1 | 3:2 2:2', Q2: '5:3 8:1 | 7:2 6:2', R2: '5:3 3:1 | 2:2 1:2',           // the talk: a question, an answer
       PA: '@procession.A1', PB: '@procession.A2',                      // the procession's theme: the canon's subject
@@ -768,13 +768,13 @@
         lead: { ph: 'PA PB', vel: 0.56, shape: 0.35, swell: 0.2 } },
       { n: 'talk', bars: 8, lv: 0.64, prog: 'I I vi V | I V ii V:.5 I:.5', pad: { p: 'sus', n: 3, reg: [50, 69], vel: 0.4 }, bass: { p: 'half', vel: 0.85 }, arp: { pat: '0.1.2.3.', res: 2, vel: 0.3, reg: [55, 84], skip: 0.4 },
         lead: { ph: ['Q1 r2 Q2 r2', 'Q1 r2 Q1 r2'], vel: 0.54, shape: 0.35, swell: 0.2 }, lead2: { ph: ['r2 R1 r2 R2', 'r2 R1 r4'], vel: 0.5, shape: 0.35, swell: 0.2 } },
-      { n: 'canon2', bars: 8, lv: 0.66, prog: 'I I IV V | I vi IV V', pad: { p: 'sus', n: 3, reg: [50, 69], vel: 0.4 }, bass: { p: 'walk', vel: 0.9 },
+      { n: 'canon2', bars: 8, lv: 0.66, prog: 'I I IV V | I vi IV V', choir3: OLDM(0.35), pad: { p: 'sus', n: 3, reg: [50, 69], vel: 0.4 }, bass: { p: 'walk', vel: 0.9 },
         lead: { ph: 'PA PB', vel: 0.56, shape: 0.35, swell: 0.2 }, lead2: { ph: 'r2 PA PB', vel: 0.5, shape: 0.35, swell: 0.2 }, choir: { n: 2, reg: [65, 79], vel: 0.3, soft: true, skip: 0.4 } },
-      { n: 'canon3', bars: 8, lv: 0.7, prog: 'I I IV V | I vi IV V', pad: { p: 'sus', n: 3, reg: [50, 69], vel: 0.42 }, bass: { p: 'walk', vel: 0.9 },
+      { n: 'canon3', bars: 8, lv: 0.7, prog: 'I I IV V | I vi IV V', choir: MEN(0.95), choir3: OLDM(0.35), pad: { p: 'sus', n: 3, reg: [50, 69], vel: 0.42 }, bass: { p: 'walk', vel: 0.9 },
         lead: { ph: 'PA PB', vel: 0.56, shape: 0.35, swell: 0.2 }, lead2: { ph: 'r2 PA PB', vel: 0.5, shape: 0.35, swell: 0.2 }, bell2: { ph: 'r4 PA PB', oct: 1, vel: 0.4, shape: 0.35, swell: 0.2 }, choir: { n: 2, reg: [65, 79], vel: 0.34, soft: true } },
-      { n: 'still', bars: 8, lv: 0.46, prog: 'I:2 V:2 | I:2 IV:2', pad: { p: 'swell', n: 3, reg: [50, 69], vel: 0.42 }, pad2: { p: 'swell', n: 2, reg: [43, 60], vel: 0.5 }, bass: false, arp: { pat: '0.......2.......', res: 2, vel: 0.3, reg: [55, 84], skip: 0.4 },
+      { n: 'still', bars: 8, lv: 0.46, prog: 'I:2 V:2 | I:2 IV:2', choir3: OLDM(0.3), pad: { p: 'swell', n: 3, reg: [50, 69], vel: 0.42 }, pad2: { p: 'swell', n: 2, reg: [43, 60], vel: 0.5 }, bass: false, arp: { pat: '0.......2.......', res: 2, vel: 0.3, reg: [55, 84], skip: 0.4 },
         lead: { ph: ['EP EP2', 'r4 EP2'], vel: 0.5, shape: 0.35, swell: 0.2 }, choir2: { n: 3, reg: [43, 60], vel: 0.34, soft: true }, choir: { n: 2, reg: [65, 79], vel: 0.3, soft: true, skip: 0.4 } },
-      { n: 'canon3b', bars: 8, cres: [0.7, 0.8], prog: 'I I IV V | I vi IV V', pad: { p: 'sus', n: 4, reg: [50, 72], vel: 0.48 }, pad2: { p: 'sus', n: 2, reg: [43, 60], vel: 0.5 }, bass: { p: 'walk', vel: 0.95 },
+      { n: 'canon3b', bars: 8, cres: [0.7, 0.8], prog: 'I I IV V | I vi IV V', choir: MEN(0.95), choir2: UPC(0.5), choir3: OLDM(0.4), pad: { p: 'sus', n: 4, reg: [50, 72], vel: 0.48 }, pad2: { p: 'sus', n: 2, reg: [43, 60], vel: 0.5 }, bass: { p: 'walk', vel: 0.95 },
         lead: { ph: 'PA PB', vel: 0.6, harm: -2, shape: 0.35, swell: 0.2 }, lead2: { ph: 'r2 PA PB', vel: 0.52, shape: 0.35, swell: 0.2 }, bell2: { ph: 'r4 PA PB', oct: 1, vel: 0.42, shape: 0.35, swell: 0.2 }, choir: { n: 3, reg: [62, 79], vel: 0.46 }, choir2: { n: 3, reg: [43, 60], vel: 0.32, soft: true, skip: 0.4 } },
       { n: 'E', bars: 8, cres: [0.56, 0.42], prog: 'I I vi V | I V ii V:.5 I:.5', pad: { p: 'sus', n: 3, reg: [50, 69], vel: 0.38 }, bass: { p: 'half', vel: 0.8 },
         lead: { ph: ['Q1 r2 Q2 r2', 'Q1 r6'], vel: 0.5, shape: 0.35, swell: 0.2 }, lead2: { ph: ['r2 R1 r2 R2', 'r6 R2'], vel: 0.46, shape: 0.35, swell: 0.2 } },
@@ -851,27 +851,27 @@
     tags: { solitude: 1, contact: 0.1, tension: 0.1, war: 0, grief: 0, grandeur: 0.3, energy: 0.1, dark: 0.3 },
     orch: true, holdLow: false, hall: 'musikverein', bpm: 50, trim: 7.27, root: 'Bb', mode: 'major', loopFrom: 'drift1', tens: false, gentle: true, rubato: 0, mix: { bass: 0.75, bell: 1.2 },
     forms: [['drift1', 'lights', 'drift2', 'rise', 'breath', 'drift3', 'out'], ['drift1', 'drift2', 'lights', 'rise', 'breath', 'out'], ['drift1', 'lights', 'rise', 'breath', 'drift2', 'out'], ['drift1', 'drift3', 'lights', 'rise', 'breath', 'out']],
-    alts: [{}, { lead: 'flute', bell: 'glass' }, { pad: 'padGlass', lead: 'cello', lead2: 'horn' }], eraAlts: { pad2: 'cellos', lead: 'cello', choir: 'choirMen' },
-    inst: { pad: 'analog', pad2: 'air', bass: 'subSwell', lead: 'altoFlute', lead2: 'hornSolo', bell: 'crystal', bell2: 'glass', arp: 'glass', choir: 'choirWomen', choir2: 'choirMen' },
+    alts: [{}, { lead: 'flute', bell: 'glass' }, { pad: 'padGlass', lead: 'cello', lead2: 'horn' }], eraAlts: { pad2: 'cellos', lead: 'cello', choir: 'choirMenNew' },
+    inst: { pad: 'analog', pad2: 'air', bass: 'subSwell', lead: 'altoFlute', lead2: 'hornSolo', bell: 'crystal', bell2: 'glass', arp: 'glass', choir: 'choirOoh', choir2: 'choirMenNew' },
     ph: {
       NB1: '5:6 r:2 | 8:6 r:2 | 10:4 9:4 | 8:8', NB2: '6:6 r:2 | 8:6 r:2 | 10:4 8:4 | 5:8',                   // the flute: a few long notes, the delay answering in the rests
       FL: '@planetarium.FL',                                                               // the four slow notes (the planetarium pieces)
       H1: '@hymn.H1',
     },
     sec: [
-      { n: 'void', bars: 8, cres: [0.34, 0.5], prog: 'IM7:4 IVM7:4', pad: { p: 'swell', n: 3, reg: [45, 67], vel: 0.66 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.56 }, bass: { pat: 'c---', pedal: true, inst: { p: 'subSwell', att: 2.6, rel: 2.2 } }, bell: { dens: 0.06, res: 1, reg: [76, 100], vel: 0.34 } },
-      { n: 'drift1', bars: 16, lv: 0.52, prog: 'IM7:4 IVM7:4 vi7:4 IVM7:2 V:2', pad: { p: 'swell', n: 3, reg: [45, 67], vel: 0.68 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.58 }, bass: { pat: ['c---', '1---'], inst: { p: 'subSwell', att: 2.4, rel: 2.0 } },
+      { n: 'void', bars: 8, cres: [0.34, 0.5], prog: 'IM7:4 IVM7:4', mixK: { pad: 0.25, bass: 1, arp: 0.35, bell: 0.3, choir: 0.5 }, pad: { p: 'swell', n: 3, reg: [45, 67], vel: 0.66 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.56 }, bass: { pat: 'c---', pedal: true, inst: { p: 'subSwell', att: 2.6, rel: 2.2 } }, bell: { dens: 0.06, res: 1, reg: [76, 100], vel: 0.34 } },
+      { n: 'drift1', bars: 16, lv: 0.52, prog: 'IM7:4 IVM7:4 vi7:4 IVM7:2 V:2', mixK: { pad: 0.25, bass: 1, arp: 0.35, bell: 0.3, choir: 0.5 }, pad: { p: 'swell', n: 3, reg: [45, 67], vel: 0.68 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.58 }, bass: { pat: ['c---', '1---'], inst: { p: 'subSwell', att: 2.4, rel: 2.0 } },
         lead: { ph: ['NB1 NB2', 'NB1 r8', 'r8 NB2'], vel: 0.5, echo: 0.35, shape: 0.35, swell: 0.2 }, arp: { pat: '0.......2.......', res: 2, vel: 0.38, reg: [67, 91] }, choir: { n: 2, reg: [67, 81], vel: 0.3, soft: true, skip: 0.4 }, bell: { dens: 0.16, res: 1, reg: [76, 100], vel: 0.44 } },
-      { n: 'lights', bars: 8, lv: 0.5, prog: 'IV:4 IM7:4', pad: { p: 'swell', n: 3, reg: [45, 67], vel: 0.64 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.6 }, bass: { pat: 'c---', pedal: true, inst: { p: 'subSwell', att: 2.6, rel: 2.2 } },
+      { n: 'lights', bars: 8, lv: 0.5, prog: 'IV:4 IM7:4', mixK: { pad: 0.25, bass: 1, arp: 0.35, bell: 0.3, choir: 0.5 }, pad: { p: 'swell', n: 3, reg: [45, 67], vel: 0.64 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.6 }, bass: { pat: 'c---', pedal: true, inst: { p: 'subSwell', att: 2.6, rel: 2.2 } },
         bell2: { ph: ['FL', 'r2 FL'], vel: 0.44, echo: 0.35 }, choir2: { n: 3, reg: [43, 60], vel: 0.32, soft: true }, choir: { n: 2, reg: [67, 81], vel: 0.3, soft: true, skip: 0.4 }, bell: { dens: 0.14, res: 1, reg: [76, 100], vel: 0.38 } },
-      { n: 'drift2', bars: 16, lv: 0.58, prog: 'IM7:4 IVM7:4 vi7:4 IVM7:2 V:2', pad: { p: 'swell', n: 3, reg: [45, 67], vel: 0.66 }, pad2: { p: 'sus', inst: 'strings', n: 3, reg: [50, 72], vel: 0.5 }, bass: { pat: ['c---', '1---'], inst: { p: 'subSwell', att: 2.2, rel: 2.0 } },
+      { n: 'drift2', bars: 16, lv: 0.58, prog: 'IM7:4 IVM7:4 vi7:4 IVM7:2 V:2', mixK: { pad: 0.25, bass: 1, arp: 0.35, bell: 0.3, choir: 0.5 }, pad: { p: 'swell', n: 3, reg: [45, 67], vel: 0.66 }, pad2: { p: 'sus', inst: 'strings', n: 3, reg: [50, 72], vel: 0.5 }, bass: { pat: ['c---', '1---'], inst: { p: 'subSwell', att: 2.2, rel: 2.0 } },
         lead: { ph: ['NB1 NB2', 'r8 NB2'], vel: 0.52, echo: 0.35, shape: 0.35, swell: 0.2 }, arp: { pat: '0...2...', res: 2, vel: 0.38, reg: [67, 91] }, choir: { n: 2, reg: [67, 81], vel: 0.34, soft: true }, choir2: { n: 3, reg: [43, 60], vel: 0.3, soft: true, skip: 0.5 }, bell: { dens: 0.18, res: 1, reg: [76, 100], vel: 0.44 } },
-      { n: 'rise', bars: 8, cres: [0.62, 0.82], prog: 'IM7:2 V:2 | IM7:2 Vsus4:2', pad: { p: 'sus', inst: 'strings', n: 4, reg: [50, 76], vel: 0.7 }, pad2: { p: 'swell', inst: 'analog', n: 3, reg: [48, 69], vel: 0.6 }, bass: { pat: '1---', inst: { p: 'deep', att: 0.8, rel: 2.0, sub: 0.55 } }, arp: { p: 'up8', inst: 'harp', vel: 0.34, reg: [55, 84] },
+      { n: 'rise', bars: 8, cres: [0.62, 0.82], prog: 'IM7:2 V:2 | IM7:2 Vsus4:2', mixK: { pad: 0.5, bass: 0.8, bell: 0.3 }, choir3: OLDM(0.45), pad: { p: 'sus', inst: 'strings', n: 4, reg: [50, 76], vel: 0.7 }, pad2: { p: 'swell', inst: 'analog', n: 3, reg: [48, 69], vel: 0.6 }, bass: { pat: '1---', inst: { p: 'deep', att: 0.8, rel: 2.0, sub: 0.55 } }, arp: { p: 'up8', inst: 'harp', vel: 0.34, reg: [55, 84] },
         lead2: { ph: 'H1 H1', vel: 0.56, harm: -2, shape: 0.35, swell: 0.35 }, lead: { ph: ['r4 NB1'], vel: 0.4, skip: 0.5, shape: 0.35, swell: 0.2 }, choir: { n: 3, reg: [64, 81], vel: 0.5 }, choir2: { n: 3, reg: [43, 60], vel: 0.45 }, bell: { dens: 0.14, res: 1, reg: [76, 100], vel: 0.4 } },
-      { n: 'breath', bars: 2, barsVar: [1, 2], lv: 0.3, prog: 'IM7:8', tens: false, pad: { p: 'swell', n: 2, reg: [62, 79], vel: 0.34 }, bell: { dens: 0.05, res: 1, reg: [76, 100], vel: 0.32 } },
-      { n: 'drift3', bars: 16, lv: 0.54, prog: 'IM7:4 IVM7:4 vi7:4 IVM7:2 V:2', pad: { p: 'swell', n: 3, reg: [45, 67], vel: 0.68 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.58 }, bass: { pat: ['c---', '1---'], inst: { p: 'subSwell', att: 2.4, rel: 2.0 } },
+      { n: 'breath', bars: 2, barsVar: [1, 2], lv: 0.3, prog: 'IM7:8', mixK: { pad: 0.25, bass: 1, arp: 0.35, bell: 0.3, choir: 0.5 }, tens: false, pad: { p: 'swell', n: 2, reg: [62, 79], vel: 0.34 }, bell: { dens: 0.05, res: 1, reg: [76, 100], vel: 0.32 } },
+      { n: 'drift3', bars: 16, lv: 0.54, prog: 'IM7:4 IVM7:4 vi7:4 IVM7:2 V:2', mixK: { pad: 0.25, bass: 1, arp: 0.35, bell: 0.3, choir: 0.5 }, pad: { p: 'swell', n: 3, reg: [45, 67], vel: 0.68 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.58 }, bass: { pat: ['c---', '1---'], inst: { p: 'subSwell', att: 2.4, rel: 2.0 } },
         lead: { ph: ['NB1 NB2', 'NB2 NB2'], vel: 0.44, echo: 0.3, harm: -2, shape: 0.35, swell: 0.2 }, arp: { pat: '0.......2.......', res: 2, vel: 0.38, reg: [67, 91] }, choir: { n: 3, reg: [64, 81], vel: 0.36, soft: true }, bell: { dens: 0.18, res: 1, reg: [76, 100], vel: 0.44 } },
-      { n: 'out', bars: 8, cres: [0.5, 0.36], prog: 'IM7:4 IVM7:4', pad: { p: 'swell', n: 3, reg: [45, 67], vel: 0.62 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.56 }, bass: { pat: 'c---', pedal: true, inst: { p: 'subSwell', att: 2.8, rel: 2.4 } },
+      { n: 'out', bars: 8, cres: [0.5, 0.36], prog: 'IM7:4 IVM7:4', mixK: { pad: 0.25, bass: 1, arp: 0.35, bell: 0.3, choir: 0.5 }, pad: { p: 'swell', n: 3, reg: [45, 67], vel: 0.62 }, pad2: { p: 'swell', n: 2, reg: [72, 88], vel: 0.56 }, bass: { pat: 'c---', pedal: true, inst: { p: 'subSwell', att: 2.8, rel: 2.4 } },
         lead: { ph: ['NB1', 'r8'], vel: 0.4, echo: 0.3, shape: 0.35, swell: 0.2 }, bell: { dens: 0.08, res: 1, reg: [76, 100], vel: 0.34 } },
     ],
   });
@@ -991,7 +991,7 @@
     orch: true, holdLow: false, hall: 'musikverein', bpm: 54, meter: 3, trim: 4.84, root: 'C#', mode: 'minor', loopFrom: 'S1', tens: false, gentle: true, rubato: 0, eraWin: [0.4, 1],
     forms: [['S1', 'S2', 'L', 'still', 'breath', 'S3', 'L2', 'E'], ['S1', 'L', 'still', 'breath', 'S2', 'L2', 'E'], ['S1', 'S2', 'still', 'breath', 'L', 'S3', 'E']],
     alts: [{}, { lead: 'altoFlute', lead2: 'horn' }, { lead: 'cello', pad2: 'cellos', arp: 'pizz' }],
-    inst: { pad: 'cellos', pad2: 'strings', bass: 'deep', lead: 'reed', lead2: 'cello', bell: 'chime', arp: 'harp', choir: 'choirWomen', choir2: 'choirMen' },
+    inst: { pad: 'cellos', pad2: 'strings', bass: 'deep', lead: 'reed', lead2: 'cello', bell: 'chime', arp: 'harp', choir: 'choirOoh', choir2: 'choirMenNew' },
     ph: {
             SB1: '5:1 6:1.5 5:.5 | 3:1 4:1.5 3:.5 | 5:1 8:1.5 7:.5 | 6:1 5:1 3:1', SB2: '5:1 8:1.5 7:.5 | 6:1 8:1.5 6:.5 | 4:1 5:1.5 4:.5 | 7#:3',   // the sarabande: the long second beat
       HI: '5:2 2:1 | 3:2 4:1 | 5:2 7:1 | 6:2 5:1', HI2: '5:2 2:1 | 3:2 4:1 | 3:2 2:1 | 7#:3',                                      // the leitmotif inverted: the fourth falls, the steps climb
@@ -1003,16 +1003,16 @@
         lead: { ph: ['SB1 SB2', 'SB1 r4', 'r4 SB2'], vel: 0.56 } },
       { n: 'S2', bars: 8, lv: 0.68, prog: 'i bVI bIII iv | i bVI iv V', pad: { p: 'stab', pat: 'x.x...', n: 3, reg: [45, 64], vel: 0.72, gate: 1.0 }, pad2: { p: 'sus', n: 2, reg: [62, 79], vel: 0.4 }, bass: { pat: '1--', inst: { p: 'deep', att: 0.3, rel: 1.6, sub: 0.55 } }, arp: { pat: '....02', res: 2, vel: 0.4, reg: [55, 79] },
         lead: { ph: ['SB1 SB2', 'HI HI2', 'SB1 HI2'], vel: 0.58 }, choir2: { n: 3, reg: [43, 60], vel: 0.34, soft: true, skip: 0.4 } },
-      { n: 'L', bars: 8, lv: 0.66, prog: 'i bVII bVI V | i bVII bVI i', pad: { p: 'stab', pat: 'x.x...', n: 3, reg: [45, 64], vel: 0.7, gate: 1.0 }, pad2: { p: 'sus', n: 3, reg: [55, 76], vel: 0.45 }, bass: { pat: '1--', inst: { p: 'deep', att: 0.3, rel: 1.6, sub: 0.55 } }, arp: { pat: '....02', res: 2, vel: 0.38, reg: [55, 79] },
+      { n: 'L', bars: 8, lv: 0.66, prog: 'i bVII bVI V | i bVII bVI i', choir3: OLDM(0.55), pad: { p: 'stab', pat: 'x.x...', n: 3, reg: [45, 64], vel: 0.7, gate: 1.0 }, pad2: { p: 'sus', n: 3, reg: [55, 76], vel: 0.45 }, bass: { pat: '1--', inst: { p: 'deep', att: 0.3, rel: 1.6, sub: 0.55 } }, arp: { pat: '....02', res: 2, vel: 0.38, reg: [55, 79] },
         lead: { ph: ['E1 E2', 'E1 r4', 'r4 E2'], vel: 0.58 }, lead2: { ph: 'LB LB', oct: -1, vel: 0.52, shape: 0.35 }, choir: { n: 2, reg: [65, 79], vel: 0.34, soft: true, skip: 0.3 } },
-      { n: 'still', bars: 8, lv: 0.46, prog: 'i bVII bVI V | i bVII bVI i', pad: { p: 'swell', inst: 'tremLo', n: 3, reg: [45, 66], vel: 0.48 }, pad2: { p: 'swell', inst: 'air', n: 2, reg: [72, 88], vel: 0.42 }, bass: { pat: '1--', pedal: true, inst: { p: 'deep', att: 1.6, rel: 2.8, sub: 0.55 } },
+      { n: 'still', bars: 8, lv: 0.46, prog: 'i bVII bVI V | i bVII bVI i', choir3: OLDM(0.5), pad: { p: 'swell', inst: 'tremLo', n: 3, reg: [45, 66], vel: 0.48 }, pad2: { p: 'swell', inst: 'air', n: 2, reg: [72, 88], vel: 0.42 }, bass: { pat: '1--', pedal: true, inst: { p: 'deep', att: 1.6, rel: 2.8, sub: 0.55 } },
         lead2: { ph: 'LB LB', oct: -1, vel: 0.48, shape: 0.35 }, choir2: { n: 3, reg: [43, 60], vel: 0.36, soft: true }, timp: { kick: '................', roll: 2, vel: 0.42 } },
       { n: 'breath', bars: 2, barsVar: [1, 2], lv: 0.3, prog: 'i:4', tens: false, pad2: { p: 'swell', n: 2, reg: [62, 79], vel: 0.32 } },
-      { n: 'S3', bars: 8, cres: [0.68, 0.78], prog: 'i bVI bIII iv | i bVI iv V', pad: { p: 'stab', pat: 'x.x...', n: 3, reg: [45, 64], vel: 0.74, gate: 1.0 }, pad2: { p: 'sus', n: 3, reg: [55, 76], vel: 0.5 }, bass: { pat: '1--', inst: { p: 'deep', att: 0.3, rel: 1.6, sub: 0.55 } }, arp: { pat: '....02', res: 2, vel: 0.4, reg: [55, 79] },
+      { n: 'S3', bars: 8, cres: [0.68, 0.78], prog: 'i bVI bIII iv | i bVI iv V', choir3: OLDM(0.45), pad: { p: 'stab', pat: 'x.x...', n: 3, reg: [45, 64], vel: 0.74, gate: 1.0 }, pad2: { p: 'sus', n: 3, reg: [55, 76], vel: 0.5 }, bass: { pat: '1--', inst: { p: 'deep', att: 0.3, rel: 1.6, sub: 0.55 } }, arp: { pat: '....02', res: 2, vel: 0.4, reg: [55, 79] },
         lead: { ph: ['SB1 SB2', 'HI SB2'], vel: 0.6, harm: -2 }, lead2: { ph: '@', inst: 'cello', oct: -1, vel: 0.44, skip: 0.4, shape: 0.35 }, choir: { n: 3, reg: [62, 79], vel: 0.44, soft: true }, choir2: { n: 3, reg: [43, 60], vel: 0.36, soft: true } },
-      { n: 'L2', bars: 8, cres: [0.74, 0.86], prog: 'i bVII bVI V | i bVII bVI i', pad: { p: 'stab', pat: 'x.x...', n: 4, reg: [45, 66], vel: 0.76, gate: 1.0 }, pad2: { p: 'swell', inst: 'tremLo', n: 3, reg: [45, 66], vel: 0.55 }, bass: { pat: '1--', inst: { p: 'deep', att: 0.3, rel: 1.6, sub: 0.6 } }, arp: { pat: '....02', res: 2, vel: 0.4, reg: [55, 79] },
+      { n: 'L2', bars: 8, cres: [0.74, 0.86], prog: 'i bVII bVI V | i bVII bVI i', choir3: OLDM(0.45), pad: { p: 'stab', pat: 'x.x...', n: 4, reg: [45, 66], vel: 0.76, gate: 1.0 }, pad2: { p: 'swell', inst: 'tremLo', n: 3, reg: [45, 66], vel: 0.55 }, bass: { pat: '1--', inst: { p: 'deep', att: 0.3, rel: 1.6, sub: 0.6 } }, arp: { pat: '....02', res: 2, vel: 0.4, reg: [55, 79] },
         lead: { ph: 'E1 E2', vel: 0.62, harm: -2 }, lead2: { ph: 'LB LB', oct: -1, vel: 0.54, shape: 0.35 }, choir: { n: 3, reg: [62, 79], vel: 0.52 }, choir2: { n: 3, reg: [43, 60], vel: 0.42, soft: true }, timp: { kick: 'X..', vel: 0.4 } },
-      { n: 'E', bars: 8, cres: [0.56, 0.4], prog: 'i bVI bIII iv | i bVII bVI i', pad: { p: 'stab', pat: 'x.x...', n: 3, reg: [45, 64], vel: 0.6, gate: 1.0 }, bass: { pat: '1--', inst: { p: 'deep', att: 0.4, rel: 1.8, sub: 0.55 } }, arp: { pat: '....02', res: 2, vel: 0.34, reg: [55, 79] },
+      { n: 'E', bars: 8, cres: [0.56, 0.4], prog: 'i bVI bIII iv | i bVII bVI i', choir3: OLDM(0.5), pad: { p: 'stab', pat: 'x.x...', n: 3, reg: [45, 64], vel: 0.6, gate: 1.0 }, bass: { pat: '1--', inst: { p: 'deep', att: 0.4, rel: 1.8, sub: 0.55 } }, arp: { pat: '....02', res: 2, vel: 0.34, reg: [55, 79] },
         lead: { ph: ['SB1 E2', 'r4 E2'], vel: 0.52 } },
     ],
   });
