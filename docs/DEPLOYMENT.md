@@ -46,7 +46,11 @@ renewal).
 `https://<your domain>/admin` lists who has been playing: visitors by IP, each
 session (start, time on the site, play time, device), a per-day chart, who is
 playing right now, and every password entry, right or wrong. There is a CSV
-download. The panel has its own password, separate from the game's, and is off
+download. A **Game stats** section adds charts: most played races, play time by
+race, session length, turns per session, how far games get and how they end,
+when people play (hour and weekday), galaxy size, difficulty, rival count and
+devices. These come from the heartbeat, which also carries the open game's race,
+turn, galaxy size, difficulty and outcome (no names, no save data). The panel has its own password, separate from the game's, and is off
 until you set it:
 
 ```bash
