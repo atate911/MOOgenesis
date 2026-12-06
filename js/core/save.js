@@ -138,4 +138,46 @@
     },
     async remove(slot) { await call('saves/' + encodeURIComponent(slot), { method: 'DELETE', headers: { 'X-Requested-With': 'moo' } }); return true; },
   };
+
+  // Presence heartbeat for the host's activity log (server/moo-saves.py, shown at /admin). Invisible to the player: one tiny POST
+  // to api/ping a minute while the tab is visible and the player has used the mouse, keys or screen in the last 5 minutes, so the
+  // server can add up real play time. While a game is open the body names it (an id hashed from its seed, so a reloaded save is the
+  // same game), with the race, turn, galaxy size, difficulty, opponents and, once it has ended, won / lost: the admin page's game
+  // stats. Stops for good on a static host without the save server (404) or from file://.
+  (function presence() {
+    if (!hosted() || typeof document === 'undefined' || typeof addEventListener !== 'function') return;
+    const EVERY = 60000, IDLE = 5 * 60000;
+    let lastInput = Date.now(), lastPing = 0, dead = false;
+    const ended = {};                                     // game id -> 'won' | 'lost' (conquest endings are not kept in the state)
+    const gid = S => { let h = 0x811c9dc5; const t = String(S.seed); for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193) >>> 0; return h.toString(16); };
+    const snapshot = () => {
+      const S = M.Game && M.Game.S; if (!S || !S.empires) return null;
+      const me = S.empires[S.playerId] || {}, st = S.settings || {}, g = gid(S);
+      if (S.gameOver && !ended[g]) ended[g] = S.gameOver.winner === S.playerId ? 'won' : 'lost';
+      return { g, race: me.race, turn: S.turn, size: st.size, diff: st.difficulty, opp: st.opponents, out: ended[g] };
+    };
+    const ping = (force) => {
+      if (dead || document.visibilityState !== 'visible' || (!force && Date.now() - lastInput > IDLE)) return;
+      lastPing = Date.now();
+      let body = '';
+      try { const snap = snapshot(); if (snap) body = JSON.stringify(snap); } catch (e) { /* the heartbeat goes without it */ }
+      fetch(API + 'ping', { method: 'POST', credentials: 'same-origin', cache: 'no-store', keepalive: true, body, headers: { 'X-Requested-With': 'moo', 'Content-Type': 'text/plain' } })
+        .then(r => { if (r.status === 404 || r.status === 405) dead = true; }).catch(() => { /* offline: try again next minute */ });
+    };
+    if (M.Bus && M.Bus.on) {                              // mark a game's start, load and end at once instead of up to a minute later
+      M.Bus.on('game:new', () => setTimeout(() => ping(true), 0));
+      M.Bus.on('game:loaded', () => setTimeout(() => ping(true), 0));
+      M.Bus.on('turn:item', it => {
+        if (!it || it.type !== 'gameover') return;
+        try { const S = M.Game.S; ended[gid(S)] = (it.playerWon !== undefined ? it.playerWon : it.winner === S.playerId) ? 'won' : 'lost'; } catch (e) { return; }
+        ping(true);
+      });
+    }
+    const input = () => { const idle = Date.now() - lastInput > IDLE; lastInput = Date.now(); if (idle && Date.now() - lastPing > EVERY) ping(); };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t => addEventListener(t, input, { passive: true, capture: true }));
+    addEventListener('pointermove', () => { lastInput = Date.now(); }, { passive: true, capture: true });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastPing > EVERY) ping(); });
+    setInterval(() => ping(), EVERY);
+    setTimeout(() => ping(), 3000);
+  })();
 })(window.MOO);

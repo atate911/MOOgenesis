@@ -19,6 +19,7 @@ location = /api/auth {
     proxy_set_header Content-Length "";
     proxy_set_header X-Original-URI $request_uri;
     proxy_set_header X-Forwarded-Uri "";          # Caddy's name for it: never take one from the client
+    proxy_set_header X-Real-IP $remote_addr;      # the visitor, for the activity log at /admin
 }
 
 location @moo_login {
@@ -30,6 +31,7 @@ location @moo_login {
     proxy_set_header Content-Length "";
     proxy_set_header X-Original-URI $request_uri;
     proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Real-IP $remote_addr;
 }
 
 # Login form, logout and the save slots. The server checks the login cookie on its own for these.
@@ -40,4 +42,23 @@ location /api/ {
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-Proto $scheme;
     client_max_body_size 8m;
+}
+
+# The activity panel (who played, from where, for how long). It has its own password (admin_password in
+# /etc/moogenesis/moo.conf), so the game's password gate does not apply here. ^~ keeps the regex locations
+# of the site (.webp, dotfiles) from taking these URLs.
+location = /admin {
+    auth_request off;
+    proxy_pass http://@SAVES@;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+location ^~ /admin/ {
+    auth_request off;
+    proxy_pass http://@SAVES@;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 64k;
 }

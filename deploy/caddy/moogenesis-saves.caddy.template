@@ -9,9 +9,18 @@ handle /api/* {
     reverse_proxy @SAVES@
 }
 
+# The activity panel (who played, from where, for how long): its own password (admin_password in
+# /etc/moogenesis/moo.conf), so the game's password gate does not apply here.
+handle /admin {
+    reverse_proxy @SAVES@
+}
+handle /admin/* {
+    reverse_proxy @SAVES@
+}
+
 # Everything else asks the save server first: 2xx = serve it, otherwise its answer (the password page) is
 # sent instead. The server itself lets /version.txt and /.well-known/ through.
-@moo_gated not path /api/*
+@moo_gated not path /api/* /admin /admin/*
 forward_auth @moo_gated @SAVES@ {
     uri /api/auth
     header_up -X-Original-URI      # nginx's name for it: never take one from the client (Caddy sets X-Forwarded-Uri)
