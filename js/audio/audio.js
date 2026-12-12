@@ -396,6 +396,9 @@
       const B = eng._mb; B.cp.ratio.value = 1; B.cp.threshold.value = 0; B.cg.gain.value = 1; B.lc.ratio.value = 1; B.lc.threshold.value = 0; B.lg.gain.value = 1; eng.mbLowDb = 0;
       sat.curve = null; eng.symphonic = true;
     }
+    if (A.linear) {   // a render with no dynamics in the master at all (a multichannel mix's stems: they sum to the whole, its dynamics measured apart)
+      const B = eng._mb; for (const c of [B.cp, B.lc, glue, comp]) { c.ratio.value = 1; c.threshold.value = 0; } eng.linear = true;
+    }
     if (A.concert) {
       for (const f of [eqL, eqM, eqH, eqS, eqA]) f.gain.value = 0;
       const B = eng._mb; B.cp.ratio.value = 1; B.cp.threshold.value = 0; B.cg.gain.value = 1; B.lc.ratio.value = 1; B.lc.threshold.value = 0; B.lg.gain.value = 1; eng.mbLowDb = 0;
@@ -521,7 +524,8 @@
         else { f.type = 'peaking'; f.frequency.value = c[0]; f.gain.value = c[1]; f.Q.value = c[2]; }
         node.connect(f); node = f;
       }
-      if (st.comp) { const cp = N(ctx.createDynamicsCompressor()), mg = N(ctx.createGain()); cp.threshold.value = st.comp[0]; cp.ratio.value = st.comp[1]; cp.attack.value = st.comp[2]; cp.release.value = st.comp[3]; cp.knee.value = 8; mg.gain.value = dbtoa(-makeupDb(st.comp[0], st.comp[1])); node.connect(cp); cp.connect(mg); node = mg; }
+      // (A.linear, a multichannel mix's stems: the bass's and the tune's bus compressors out, their small effect measured apart)
+      if (st.comp && !A.linear) { const cp = N(ctx.createDynamicsCompressor()), mg = N(ctx.createGain()); cp.threshold.value = st.comp[0]; cp.ratio.value = st.comp[1]; cp.attack.value = st.comp[2]; cp.release.value = st.comp[3]; cp.knee.value = 8; mg.gain.value = dbtoa(-makeupDb(st.comp[0], st.comp[1])); node.connect(cp); cp.connect(mg); node = mg; }
       if (st.excite) {                              // exciter: high band -> soft saturation -> only the new harmonics above the band, mixed in low
         const bp = N(ctx.createBiquadFilter()), sh = N(ctx.createWaveShaper()), hp2 = N(ctx.createBiquadFilter()), g = N(ctx.createGain());
         bp.type = 'highpass'; bp.frequency.value = st.excite[0]; bp.Q.value = 0.7;

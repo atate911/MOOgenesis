@@ -1657,7 +1657,9 @@
       // the master's low band (under 160 Hz, held even by its compressor): a piece's `lowBand` lifts its level, in dB, while it plays
       // (the bass and the sub turned up in a piece were otherwise taken back by that compressor); every other piece sets it back
       // the master's mid band: a piece with dynamics of its own (a march's build, a fanfare's entry) loosens its compressor while it plays
-      const e0 = this.eng; if (e0.mbMid) { const dy = this.def.dyn || {}; try { e0.mbMid.ratio.setTargetAtTime(clamp(num(dy.ratio, 3), 1, 20), Math.max(0, t0), 0.5); e0.mbMid.threshold.setTargetAtTime(clamp(num(dy.thresh, -30), -60, 0), Math.max(0, t0), 0.5); } catch (err) { /* ignore */ } }
+      // (not in the symphonic or the concert master, which have no band compressors: there the band's built-in make-up gain is not taken
+      //  back, and switching it on here lifted 160-450 Hz by up to 12 dB in every quiet passage, a thick low-mid that hid the high lines)
+      const e0 = this.eng; if (e0.mbMid && !e0.linear && !e0.symphonic && !e0.concert) { const dy = this.def.dyn || {}; try { e0.mbMid.ratio.setTargetAtTime(clamp(num(dy.ratio, 3), 1, 20), Math.max(0, t0), 0.5); e0.mbMid.threshold.setTargetAtTime(clamp(num(dy.thresh, -30), -60, 0), Math.max(0, t0), 0.5); } catch (err) { /* ignore */ } }
       const e = this.eng; if (e.mbLow && e.mbLowDb !== undefined) { try { e.mbLow.gain.setTargetAtTime(Math.pow(10, (e.mbLowDb + clamp(num(this.def.lowBand, 0), -6, 6)) / 20), Math.max(0, t0), 0.8); } catch (err) { /* ignore */ } }
       this.nextPass();
     }
@@ -1671,20 +1673,23 @@
       if (ev.v === 'fx') { this.verbK = ev.o.verb; if (!this.stopped) { try { this.verb.gain.setTargetAtTime((1 - 0.33 * this.intensity) * this.verbK, T, 1.2); } catch (e) { /* ignore */ } } return; }
       const L = this.layers[ev.ly]; if (!L) return;
       if (ev.v === 'expr') { for (const n of L.exs || [L.in]) { try { n.gain.setTargetAtTime(clamp(ev.o.g, 0.02, 2), T, 0.45); } catch (e) { /* ignore */ } } return; }
-      if (this.only && !this.only[ev.ly] && !(ev.k && this.only[ev.k])) return;   // a bus, or one line by its own name (lead3)
       if (L.i0 !== undefined && this.intensity < L.i0 - 0.02) return;
       const o = this.stretch === 1 || !ev.o || !ev.o.dur ? ev.o : Object.assign({}, ev.o, { dur: ev.o.dur * this.stretch });
+      if (ev.ly === 'lead' && o && o.dur > 0.2) this.duckBeds(T, o.dur);   // (the beds dip under the tune even in a render of other parts alone: a part or a seat measured as it sits in the whole)
+      if (this.only && !this.only[ev.ly] && !(ev.k && this.only[ev.k])) return;   // a bus, or one line by its own name (lead3)
       const o2 = o && o.vib !== 0 && ev.v === 'sample' && this.def && this.def.bpm ? Object.assign({}, o, { vibRate: vibRateFor(this.bpmNow ? this.bpmNow(T) : this.def.bpm) }) : o;
       let dest = L.in, o3 = o2;
       if (this.def.seating && o2 && (o2.smp || ev.v === 'pluck' || ev.v === 'pad' || ev.v === 'brass')) {   // the concert stage: the recording (or the synthesizer) plays from its place
         // a melodic line stays with its player: seated once, by its first note (the register split is for the chords of an ensemble recording)
         const line = /^(lead|bell)/.test(ev.k || ''), ps = this.partSeat || (this.partSeat = {}), pk = (ev.k || '') + '|' + o2.smp;
         const key = !o2.smp ? 'synth' : line ? (ps[pk] || (ps[pk] = /^strEns/.test(o2.smp) ? (ev.m >= 55 ? 'vln1' : 'vc') : /^(chorus$|choirOoh|choirHum)/.test(o2.smp) ? (ev.m >= 62 ? 'women' : 'men') : seatOf(o2.smp, ev.m))) : seatOf(o2.smp, ev.m);
-        dest = this.seatStrip(ev.ly, L, key, !o2.smp ? 'room' : A.Samples && A.Samples.wet ? A.Samples.wet(o2.smp) : 'room'); o3 = Object.assign({}, o2, { humT: num(this.def.ensemble, 1), humP: num(this.def.pitchSpread, 1), pan: 0, width: key === 'synth' ? 1 : Math.min(num(o2.width, 1), SEATS[key][2] * num(this.def.seating.width, 1)) });
+        this.lastSeat = key; dest = this.seatStrip(ev.ly, L, key, !o2.smp ? 'room' : A.Samples && A.Samples.wet ? A.Samples.wet(o2.smp) : 'room'); o3 = Object.assign({}, o2, { humT: num(this.def.ensemble, 1), humP: num(this.def.pitchSpread, 1), pan: 0, width: key === 'synth' ? 1 : Math.min(num(o2.width, 1), SEATS[key][2] * num(this.def.seating.width, 1)) });
       }
+      // a render of some seats alone (opts.seats: the stems of a multichannel mix; what takes no seat is a stem of its own): the others play
+      // into nothing rather than being skipped, so every note draws the same humanising as in the whole and the stems sum to it exactly
+      if (this.seatsOnly && !this.seatsOnly[dest === L.in ? 'unseated' : this.lastSeat]) dest = this.nowhere || (this.nowhere = this.eng.ctx.createGain());
       const v = V[ev.v](this.eng, dest, T, o3);
       if (v) this.live.add(v);
-      if (ev.ly === 'lead' && o && o.dur > 0.2) this.duckBeds(T, o.dur);
     }
     // the mixer's hand on the faders: while the melody sounds, the pad and choir beds sit back and come up again after it. A phrase is one
     // dip: a note that starts before the dip has come back (or within 0.6 s of it, a breath between two notes) moves the restore to its own
@@ -2430,6 +2435,7 @@
         pl.bus.gain.value = pl.trim; pl.verb.gain.value = 1;
         pl.shift = num(opts.from, 0); pl.skipBefore = 0;
         if (opts.only) { pl.only = {}; for (const k of [].concat(opts.only)) pl.only[k] = 1; }
+        if (opts.seats) { pl.seatsOnly = {}; for (const k of [].concat(opts.seats)) pl.seatsOnly[k] = 1; }
         pl.begin(0); first = pl.pass ? { beatsT: pl.pass.beatsT.slice(), st: pl.stretch || 1, shift: pl.shift } : null;
       }
       pl.scheduleUntil(t1);
