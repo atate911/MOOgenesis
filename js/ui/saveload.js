@@ -12,7 +12,8 @@
   const game = () => M.Game || null;
   function hasGame() { const G = game(); try { return !!(G && typeof G.hasGame === 'function' && G.hasGame()); } catch (e) { return false; } }
   function storageOk() { try { return !!(M.Save && M.Save.available && M.Save.available()); } catch (e) { return false; } }
-  const slotName = slot => (slot === 'auto' ? 'Autosave' : 'Slot ' + slot);
+  const automatic = slot => ['auto', 'prev1', 'prev2'].includes(slot);
+  const slotName = slot => ({ auto: 'Autosave', prev1: 'Backup 1', prev2: 'Backup 2' }[slot] || 'Slot ' + slot);
   const placeName = (b, slot) => (b.id === 'server' ? 'server ' : '') + slotName(slot);
   const SIZE_NAMES = { small: 'Small', medium: 'Medium', large: 'Large', huge: 'Huge', colossal: 'Colossal' };
   const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
@@ -149,10 +150,11 @@
     function exportCurrent() {
       const G = game();
       if (!G || !G.S) { UI.alert('There is no game in progress to export.', { title: 'Cannot export' }); return; }
+      if (G.busy) { UI.toast('Wait for the turn to finish before exporting.', 'warn'); return; }
       try { M.Save.exportFile(G.S, exportName(M.Save.meta(G.S), 'current')); UI.toast('Game exported to a file', 'ok'); } catch (err) { UI.alert('The file could not be created: ' + (err && err.message || err), { title: 'Export failed' }); }
     }
     function chooseSlot(meta) {
-      const manual = entries.filter(e => e.slot !== 'auto');
+      const manual = entries.filter(e => !automatic(e.slot));
       const firstFree = manual.find(e => !e.meta) || manual[0];
       const select = h('select.field', { style: { width: '100%', marginTop: '.5rem' } }, manual.map(e => h('option', { value: e.slot, selected: e === firstFree }, slotName(e.slot) + ' — ' + (e.meta ? 'replace ' + describe(e.meta) : 'empty'))));
       const warn = h('p.sl-importwarn');
@@ -179,7 +181,7 @@
       }, err => UI.alert(h('div', h('p', 'That file is not a valid saved game.'), h('p.dim', errText(err))), { title: 'Import failed' }));
     }
     const primary = slot => {
-      if (mode === 'save') { if (slot === 'auto') UI.toast('The autosave slot is written automatically at the start of every turn.', 'warn'); else if (be().ok()) doSave(slot); }
+      if (mode === 'save') { if (automatic(slot)) UI.toast('The game manages autosaves and backups automatically.', 'warn'); else if (be().ok()) doSave(slot); }
       else { const e = entryOf(slot); if (e && e.meta) doLoad(slot); }
     };
 
@@ -194,14 +196,14 @@
       return b;
     }
     function rowEl(e) {
-      const { slot, meta } = e, auto = slot === 'auto';
+      const { slot, meta } = e, auto = automatic(slot);
       const actions = h('div.sl-act');
       if (mode === 'save') {
         const b = UI.button(meta ? 'Overwrite' : 'Save here', () => doSave(slot), { small: true, primary: !meta, disabled: auto || !be().ok() });
-        actions.appendChild(auto ? h('span', { tip: 'The autosave slot is written automatically at the start of every turn.' }, b) : b);
+        actions.appendChild(auto ? h('span', { tip: 'The game manages autosaves and backups automatically.' }, b) : b);
       } else if (meta) actions.appendChild(UI.button('Load', () => doLoad(slot), { small: true, primary: true }));
       if (meta) actions.append(iconBtn('export', 'Export to a file', () => doExport(slot)), iconBtn('trash', 'Delete', () => doDelete(slot), 'del'));
-      const slotCol = h('div.sl-slot', h('span.sl-slot-n', slotName(slot)), auto ? h('span.sl-slot-t', 'every turn') : null);
+      const slotCol = h('div.sl-slot', h('span.sl-slot-n', slotName(slot)), auto ? h('span.sl-slot-t', slot === 'auto' ? 'every turn' : 'previous save') : null);
       let mid;
       if (meta) {
         const race = meta.race ? ctl.raceName(meta.race) : 'Unknown';
@@ -235,7 +237,7 @@
       modeSeg.set(mode);
       UI.clear(listEl); Object.keys(rows).forEach(k => delete rows[k]);
       entries.forEach(e => { rows[e.slot] = rowEl(e); listEl.appendChild(rows[e.slot]); });
-      if (!sel || !rows[sel]) { const first = entries.find(e => e.meta && e.slot !== 'auto') || entries.find(e => e.meta) || entries.find(e => e.slot !== 'auto') || entries[0]; sel = first && first.slot; }
+      if (!sel || !rows[sel]) { const first = entries.find(e => e.meta && !automatic(e.slot)) || entries.find(e => e.meta) || entries.find(e => !automatic(e.slot)) || entries[0]; sel = first && first.slot; }
       select(sel);
       const used = entries.filter(e => e.meta).length;
       countEl.textContent = used + ' of ' + entries.length + ' slots in use';

@@ -4,11 +4,57 @@
   'use strict';
   const PREFIX = 'moo.save.v1.';
 
-  function serialize(S) { return JSON.stringify(S); }
+  // The state schema is independent of the release number and the local slot container.
+  function validate(S) {
+    const check = (ok, field) => { if (!ok) throw new Error('Invalid save (' + field + ')'); };
+    const uint = n => Number.isSafeInteger(n) && n >= 0;
+    const array = (a, n) => Array.isArray(a) && a.length === n;
+    check(S && S.v === M.SAVE_VERSION, 'unsupported save version');
+    check(uint(S.turn) && S.year === S.turn + 1 && typeof S.seed === 'string', 'calendar or seed');
+    check(array(S.rs, 4) && S.rs.every(n => uint(n) && n <= 0xffffffff), 'random generator');
+    check(S.settings && S.settings.options && S.galaxy && Number.isFinite(S.galaxy.w) && Number.isFinite(S.galaxy.h) &&
+      S.galaxy.w > 0 && S.galaxy.h > 0, 'settings');
+    check(Array.isArray(S.empires) && S.empires.length >= 2 && S.empires.length <= 6, 'empires');
+    const empire = i => uint(i) && i < S.empires.length;
+    check(empire(S.playerId), 'player');
+    check(Array.isArray(S.stars) && S.stars.length && array(S.planets, S.stars.length), 'galaxy');
+    const star = i => uint(i) && i < S.stars.length;
+    S.stars.forEach((st, i) => {
+      const p = S.planets[i];
+      check(st && st.id === i && Number.isFinite(st.x) && Number.isFinite(st.y), 'star ' + i);
+      check(p && p.starId === i && (p.owner === -1 || empire(p.owner)), 'planet ' + i);
+      if (p.owner >= 0) {
+        check(Number.isFinite(p.pop) && Number.isFinite(p.factories) && p.acc && array(p.lock, 5), 'colony ' + i);
+        // Ecology truncation can leave a total above 100 (see colony.js).
+        check(array(p.sliders, 5) && p.sliders.every(n => uint(n) && n <= 100), 'spending ' + i);
+      }
+    });
+    S.empires.forEach((e, i) => {
+      check(e && e.id === i && M.Data.Races.ORDER.includes(e.race) && Number.isFinite(e.bc), 'empire ' + i);
+      check(star(e.capital) || (!e.alive && e.capital === -1), 'capital');
+      check(array(e.designs, 6) && array(e.vis, S.stars.length) && array(e.explored, S.stars.length), 'empire data');
+      check(e.research && ['slider', 'project', 'invest', 'completed', 'list'].every(k => array(e.research[k], 6)), 'research');
+      check(e.research.completed.every(Array.isArray) && e.research.list.every(Array.isArray) &&
+        e.research.invest.every(Number.isFinite) && e.research.slider.every(Number.isFinite), 'research data');
+    });
+    check(S.diplo && S.council && S.events && Array.isArray(S.ev) && Array.isArray(S.news), 'events');
+    check(Array.isArray(S.fleets) && Array.isArray(S.trans) && uint(S.nextId), 'movement');
+    const ids = new Set();
+    for (const f of [...S.fleets, ...S.trans]) {
+      check(f && uint(f.id) && f.id < S.nextId && !ids.has(f.id) && empire(f.owner), 'fleet or transport ID');
+      ids.add(f.id);
+      check(star(f.from) && (star(f.to) || f.to === -1) && Number.isFinite(f.x) && Number.isFinite(f.y), 'route');
+    }
+    check(S.fleets.every(f => (star(f.star) || f.star === -1) && array(f.ships, 6) && f.ships.every(uint)), 'fleet');
+    check(S.trans.every(t => star(t.to) && uint(t.n)), 'transport');
+    return S;
+  }
+  function serialize(S) { return JSON.stringify(validate(S)); }
   function deserialize(text) {
     const S = JSON.parse(text);
-    if (!S || typeof S.turn !== 'number' || !S.stars) throw new Error('Not a valid save file');
-    return S;
+    // An unversioned export must still satisfy every v1 invariant.
+    if (S && typeof S === 'object' && S.v === undefined) S.v = 1;
+    return validate(S);
   }
   const store = () => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } };
 
@@ -50,28 +96,61 @@
     };
   }
 
+  // A single setItem commits the header and payload. JSON strings escape line breaks.
+  // Old slots contain raw JSON and a separate .meta key. Rebuild their preview from the payload.
+  const history = ['prev1', 'prev2'];
+  function read(st, slot) {
+    const key = PREFIX + slot, raw = st.getItem(key);
+    if (!raw) return null;
+    if (raw.startsWith('MOO1 ')) {
+      const split = raw.indexOf('\n');
+      if (split < 0) throw new Error('Incomplete save');
+      return { info: JSON.parse(raw.slice(5, split)), text: raw.slice(split + 1), raw };
+    }
+    const info = meta(deserialize(raw));
+    info.at = 0;
+    try { info.at = JSON.parse(st.getItem(key + '.meta')).at || 0; } catch (_) { /* missing legacy preview */ }
+    return { info, text: raw, raw: pack(info, raw) };
+  }
+  function pack(info, text) { return 'MOO1 ' + JSON.stringify(info) + '\n' + text; }
+  function archive(st, prior, S) {
+    if (!prior) return;
+    const old = deserialize(prior.text);
+    if (old.seed === S.seed && old.turn === S.turn) return;
+    const recent = st.getItem(PREFIX + history[0]);
+    st.setItem(PREFIX + history[0], prior.raw);
+    if (recent) st.setItem(PREFIX + history[1], recent);
+  }
+
   M.Save = {
-    SLOTS: ['auto', '1', '2', '3', '4', '5', '6'],
-    serialize, deserialize, meta,
+    SLOTS: ['auto', '1', '2', '3', '4', '5', '6', ...history],
+    serialize, deserialize, validate, meta,
     available: () => !!store(),
     save(slot, S) {
-      const st = store(); if (!st) return false;
+      const st = store(); if (!st || history.includes(slot)) return false;
+      let prior;
       try {
-        st.setItem(PREFIX + slot, serialize(S));
-        st.setItem(PREFIX + slot + '.meta', JSON.stringify(meta(S)));
-        return true;
+        if (slot === 'auto') prior = read(st, slot);
+      } catch (_) { /* a damaged preview must not block recovery */ }
+      try {
+        const record = pack(meta(S), serialize(S));
+        st.setItem(PREFIX + slot, record);
       } catch (e) { console.warn('save failed', e); return false; }
+      // Optional work after commit cannot change the reported result.
+      try { st.removeItem(PREFIX + slot + '.meta'); } catch (_) { /* legacy key */ }
+      try { archive(st, prior, S); } catch (e) { console.warn('autosave history unavailable', e); }
+      return true;
     },
     load(slot) {
       const st = store(); if (!st) return null;
-      try { const t = st.getItem(PREFIX + slot); return t ? deserialize(t) : null; } catch (e) { console.warn('load failed', e); return null; }
+      try { const rec = read(st, slot); return rec && deserialize(rec.text); } catch (e) { console.warn('load failed', e); return null; }
     },
     remove(slot) { const st = store(); if (st) { st.removeItem(PREFIX + slot); st.removeItem(PREFIX + slot + '.meta'); } },
     list() {
       const st = store();
       return M.Save.SLOTS.map(slot => {
         let m = null;
-        try { const t = st && st.getItem(PREFIX + slot + '.meta'); m = t ? JSON.parse(t) : null; } catch (e) { /* ignore */ }
+        try { const rec = st && read(st, slot); if (rec) m = rec.info; } catch (_) { /* damaged slot */ }
         return { slot, meta: m };
       });
     },
@@ -118,11 +197,11 @@
       return M.Save.Server.SLOTS.map(slot => ({ slot, meta: by[slot] || null }));
     },
     async save(slot, S) {
-      const text = serialize(S), gz = typeof CompressionStream === 'function';     // serialise now: S keeps changing while we compress
+      const text = serialize(S), preview = JSON.stringify(meta(S)), gz = typeof CompressionStream === 'function';     // serialise now: S keeps changing while we compress
       const body = gz ? await streamBytes(text, new CompressionStream('gzip')) : text;
       await call('saves/' + encodeURIComponent(slot), {
         method: 'PUT', body,
-        headers: { 'Content-Type': 'application/octet-stream', 'X-Requested-With': 'moo', 'X-Save-Encoding': gz ? 'gzip' : 'identity', 'X-Save-Meta': encodeURIComponent(JSON.stringify(meta(S))) },
+        headers: { 'Content-Type': 'application/octet-stream', 'X-Requested-With': 'moo', 'X-Save-Encoding': gz ? 'gzip' : 'identity', 'X-Save-Meta': encodeURIComponent(preview) },
       });
       return true;
     },
