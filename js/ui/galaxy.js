@@ -287,7 +287,7 @@
       UI.Galaxy.busy(true, 'Year ' + Q.year(G.S) + ' … waiting on “' + type + '”'); UI.Galaxy.skipBtn(true);
     });
     try { await G.endTurn(); }
-    catch (e) { UI.toast('The turn could not be completed: ' + (e && e.message || e) + '. Load a save or report this.', 'bad', 12000); }
+    catch (e) { UI.toast('The turn could not be completed: ' + (e && e.message || e) + (G.last && G.last.error === e ? '. Restored your position before the turn.' : '. Check your save before retrying.'), 'bad', 12000); }
     finally { if (typeof off === 'function') off(); clearTimeout(lateSkip); UI.Galaxy.busy(false); }
     if (UI.Screens.current && UI.Screens.current.id !== 'galaxy' && G.S && !(G.last && G.last.over)) UI.Screens.go('galaxy');
     UI.Galaxy.refresh();
