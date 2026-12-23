@@ -273,7 +273,7 @@
     // plucked and struck: pizzicato sections, marimba, harp (no synth plucks in the symphonic palette)
     arp: smp('strEnsPizz', 0.42, { rel: 0.35 }, 'arp'), arpSaw: smp('strEnsPizz', 0.42, { rel: 0.35 }, 'arpSaw'), seq: smp('strEnsPizz', 0.42, { rel: 0.3 }, 'seq'),
     pizz: smp('strEnsPizz', 0.5, { rel: 0.4 }, 'pizz'), kora: smp('strEnsPizz', 0.45, { rel: 0.5 }, 'kora'), stab: smp('brassStac', 1.3, { ring: true }, 'stab'),
-    strOst: smp('strEnsSpic', 0.5, { ring: true }, 'pizz'),
+    strOst: smp('strEnsSpic', 0.5, { ring: true }, 'pizz'), strOst2: smp('strEnsSpic', 0.5, { ring: true, seat: 'vln2' }, 'pizz'), strOstLow: smp('strEnsSpic', 0.5, { ring: true, seat: 'vla' }, 'pizz'),   // the figure in the second violins, and in the violas, each from its own seat
     marimba: smp('marimba', 0.45, { rel: 0.6, hold: 0.1 }, 'marimba'),
     harp: smp('harp', 0.8, { rel: 1.3, hold: 0.3, hp: 90, eq: [[6000, 1.5, 'hs']] }, 'harp'),
     piano: smp('pianoIowa', 0.5, { rel: 1.0, hold: 0.8, hp: 40 }, 'harp'),   // the Iowa Steinway (tools/samples/piano.py): three dynamics, the note's own decay; struck, so never tied glassHarm: smp('harp', 0.7, { rel: 1.3, hold: 0.3 }, 'harp'),
@@ -327,8 +327,8 @@
     drums: { lvl: 0.68, verb: 0.08, stage: 0.32, dly: 0 }, fx: { lvl: 0.6, verb: 0.5, stage: 0.2, dly: 0 },
     x1: { lvl: 0.8, verb: 0.12, dly: 0, i0: 0.12 }, x2: { lvl: 0.7, verb: 0.2, dly: 0.3, i0: 0.38 }, x3: { lvl: 0.9, verb: 0.3, dly: 0, i0: 0.62 },
   };
-  const BUS = { pad: 'pad', pad2: 'pad', pad3: 'pad', pad4: 'pad', pad5: 'pad', bass: 'bass', arp: 'arp', arp2: 'arp', drums: 'drums', perc: 'drums', timp: 'drums', lead: 'lead', lead2: 'lead', lead3: 'lead', lead4: 'lead', lead5: 'lead', lead6: 'lead', bell: 'bell', bell2: 'bell', choir: 'choir', choir2: 'choir', choir3: 'choir', choir4: 'choir' };
-  const DEF_INST = { pad: 'warm', pad2: 'warm', bass: 'sub', arp: 'arp', arp2: 'arp', lead: 'brass', lead2: 'bell', lead3: 'choirOoh', lead4: 'tpts', lead5: 'strings', lead6: 'cellos', pad4: 'horn', pad5: 'strTrem', choir3: 'choirMenOld', choir4: 'choirMenOld', bell: 'glass', bell2: 'glass', choir: 'ooh', choir2: 'aah' };
+  const BUS = { pad: 'pad', pad2: 'pad', pad3: 'pad', pad4: 'pad', pad5: 'pad', bass: 'bass', arp: 'arp', arp2: 'arp', arp3: 'arp', drums: 'drums', perc: 'drums', timp: 'drums', lead: 'lead', lead2: 'lead', lead3: 'lead', lead4: 'lead', lead5: 'lead', lead6: 'lead', bell: 'bell', bell2: 'bell', choir: 'choir', choir2: 'choir', choir3: 'choir', choir4: 'choir' };
+  const DEF_INST = { pad: 'warm', pad2: 'warm', bass: 'sub', arp: 'arp', arp2: 'arp', arp3: 'strOstLow', lead: 'brass', lead2: 'bell', lead3: 'choirOoh', lead4: 'tpts', lead5: 'strings', lead6: 'cellos', pad4: 'horn', pad5: 'strTrem', choir3: 'choirMenOld', choir4: 'choirMenOld', bell: 'glass', bell2: 'glass', choir: 'ooh', choir2: 'aah' };
   Music._DEF_INST = DEF_INST;
   const LINES = { lead: 1, lead2: 1, lead3: 1, lead4: 1, lead5: 1, lead6: 1, bell: 1, bell2: 1 };   // lead4: a descant over the tune (the refresh's descant)   // lead3: a third line, the choir singing the tune (the refresh's sing)
 
@@ -517,7 +517,7 @@
         R.tonic = s.tonic !== undefined ? s.tonic : P.tonic + (mod12(R.tpc - tpc + 6) - 6);
       }
       R.segs = expandProg(s.prog, s.bars, R.meter, R.tpc);
-      for (const key of ['pad', 'pad2', 'pad3', 'pad4', 'pad5', 'bass', 'arp', 'arp2', 'drums', 'perc', 'timp', 'lead', 'lead2', 'lead3', 'lead4', 'lead5', 'lead6', 'bell', 'bell2', 'choir', 'choir2', 'choir3', 'choir4']) {
+      for (const key of ['pad', 'pad2', 'pad3', 'pad4', 'pad5', 'bass', 'arp', 'arp2', 'arp3', 'drums', 'perc', 'timp', 'lead', 'lead2', 'lead3', 'lead4', 'lead5', 'lead6', 'bell', 'bell2', 'choir', 'choir2', 'choir3', 'choir4']) {
         let v = s[key] !== undefined ? s[key] : base[key];
         if (v === true) v = base[key];
         if (v) R.L[key] = v;
@@ -1141,7 +1141,7 @@
     }
   }
 
-  const GEN = { pad: genPad, pad2: genPad, pad3: genPad, pad4: genPad, pad5: genPad, bass: genBass, arp: genArp, arp2: genArp, drums: genDrums, perc: genDrums, timp: genTimp, choir: genChoir, choir2: genChoir, lead: genLine, lead3: genLine, lead4: genLine, lead5: genLine, lead6: genLine, choir3: genPad, choir4: genPad, lead2: genLine };
+  const GEN = { pad: genPad, pad2: genPad, pad3: genPad, pad4: genPad, pad5: genPad, bass: genBass, arp: genArp, arp2: genArp, arp3: genArp, drums: genDrums, perc: genDrums, timp: genTimp, choir: genChoir, choir2: genChoir, lead: genLine, lead3: genLine, lead4: genLine, lead5: genLine, lead6: genLine, choir3: genPad, choir4: genPad, lead2: genLine };
 
   // ---------------------------------------------------------------- tension overlays (layers x1..x3, gated by setIntensity)
   function genTension(C, s) {
