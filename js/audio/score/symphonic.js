@@ -84,6 +84,38 @@
   const MEN = (vel, o) => Object.assign({ inst: 'choirMenAhNew', n: 3, reg: [48, 62], vel }, o);
   const UPC = (vel, o) => Object.assign({ inst: 'choirOoh', n: 3, reg: [64, 79], vel }, o);
   const OLDM = (vel) => ({ p: 'sus', inst: 'choirMenOld', n: 3, reg: [38, 52], vel, tie: true });
+  // The reference: the grand reading as the sound the whole score is matched to. Its notes, form, tempo and instruments are the hybrid's
+  // (title:grand:original); what changes is who sits where. The mud was register, not tone: in the quiet sections the basses, the bass
+  // clarinet, the old men, the cellos and the new choir all lay between D2 and G3, and in the climaxes the horns' harmony, the trombones
+  // and the trumpets' lower harmony shared one octave. Here each has its own: the basses and the sub at the bottom, the old men on open
+  // fifths above them (now under the climaxes too), the cellos on open fifths above those, the new choir from C3 up, the violins on top;
+  // the horns sing the tune in unison. The room is a scoring stage (more hall and reflections, its low mids held back), and each long
+  // phrase swells further into the next.
+  {
+    const d = T('title:grand:original'), S = {}; for (const s of d.sec) S[s.n] = s;
+    d.hidden = true; d.variantOf = 'title'; d.trim *= 1.11; d.desc = 'The reference: the main theme, grand reading, each section of the orchestra in its own register, on a scoring stage';
+    d.seating = { hall: 0.3, er: 0.7, spread: 1.25, width: 0.65, hallCut: [330, -9, 0.6] };
+    const OLD = (vel) => ({ p: 'sus', inst: 'choirMenOld', n: 2, reg: [38, 52], open: true, vel, tie: true });
+    for (const s of d.sec) {
+      s.pad2 = Object.assign({}, s.pad2, { reg: [45, 59], n: 2, open: true });
+      if (s.pad3 && s.pad3.inst === 'bassClar') s.pad3.vel *= 0.6;   // the bass clarinet doubles the basses at pitch: a colour on them, not a second bass
+      if (s.choir) s.choir = Object.assign({}, s.choir, { reg: [50, 66] });
+      if (s.pad.reg[0] < 60) s.pad = Object.assign({}, s.pad, { reg: [60, Math.max(79, s.pad.reg[1])] });   // the held violins and violas over the solo cello and horn, not in their octave
+      if (s.choir3 && s.choir3.inst === 'choirMenOld') delete s.choir3;   // (their old bed, in close chords)
+      s.choir4 = OLD(0.5);
+    }
+    for (const n of ['A2', 'B', 'M', 'R']) if (S[n]) { delete S[n].lead2.harm; delete S[n].lead2.hvel; S[n].choir4.vel = 0.75; }
+    // the swells: each phrase climbs further and hands over to the next
+    const CRES = { I1: [0.36, 0.56], I2: [0.46, 0.72], A2: [0.54, 0.88], B: [0.95, 1.22], M: [0.9, 1.24], R: [1.16, 0.78] };
+    for (const n in CRES) if (S[n]) S[n].cres = CRES[n];
+    const K = { intro: 1.3, A: 1.2, S1: 1.3, I1: 1.2, I2: 1.2, S2: 1.3, S3: 1.15, L: 1.2, E: 1.25, Z: 1.25 };   // the quiet sections, where the master no longer lifts them
+    for (const n in K) if (S[n]) { const k = K[n]; S[n].mixK = { pad: k, bass: k, arp: k, lead: k, bell: k, choir: k, drums: k }; }
+    // by part, measured against the whole: the timpani 4 to 5 dB under it, the old men and the choirs a presence and not a haze, the flutes over the horn
+    const PART = { intro: { choir4: 2 }, A: { choir4: 2.2, choir2: 2.6 }, S1: { choir4: 2 }, I1: { choir4: 1.7 }, I2: { choir4: 2, lead3: 2.6 }, S2: { choir4: 2 }, A2: { timp: 2.4, choir4: 1.6, choir: 2.2, choir2: 2.6 },
+      B: { timp: 1.8, choir4: 1.5, choir: 1.15, choir2: 2 }, S3: { choir4: 2 }, M: { timp: 1.75, choir4: 1.45 }, R: { timp: 3.2, choir4: 1.5, choir2: 2.2 }, L: { choir4: 2, choir2: 2 }, E: { choir4: 2 }, Z: { choir4: 2 } };
+    for (const n in PART) if (S[n]) { const m = S[n].mixK = S[n].mixK || {}; for (const k in PART[n]) m[k] = PART[n][k] * (K[n] || 1); }
+    Track('title:reference', d);
+  }
   // the overture reading (hidden, for the player page): the main theme rewritten as a film overture, kept beside the rewrite the game plays
   piece('title:overture', {
     hidden: true, variantOf: 'title',

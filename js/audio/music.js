@@ -325,8 +325,8 @@
     drums: { lvl: 0.68, verb: 0.08, stage: 0.32, dly: 0 }, fx: { lvl: 0.6, verb: 0.5, stage: 0.2, dly: 0 },
     x1: { lvl: 0.8, verb: 0.12, dly: 0, i0: 0.12 }, x2: { lvl: 0.7, verb: 0.2, dly: 0.3, i0: 0.38 }, x3: { lvl: 0.9, verb: 0.3, dly: 0, i0: 0.62 },
   };
-  const BUS = { pad: 'pad', pad2: 'pad', pad3: 'pad', bass: 'bass', arp: 'arp', arp2: 'arp', drums: 'drums', perc: 'drums', timp: 'drums', lead: 'lead', lead2: 'lead', lead3: 'lead', lead4: 'lead', bell: 'bell', bell2: 'bell', choir: 'choir', choir2: 'choir', choir3: 'choir' };
-  const DEF_INST = { pad: 'warm', pad2: 'warm', bass: 'sub', arp: 'arp', arp2: 'arp', lead: 'brass', lead2: 'bell', lead3: 'choirOoh', lead4: 'tpts', choir3: 'choirMenOld', bell: 'glass', bell2: 'glass', choir: 'ooh', choir2: 'aah' };
+  const BUS = { pad: 'pad', pad2: 'pad', pad3: 'pad', bass: 'bass', arp: 'arp', arp2: 'arp', drums: 'drums', perc: 'drums', timp: 'drums', lead: 'lead', lead2: 'lead', lead3: 'lead', lead4: 'lead', bell: 'bell', bell2: 'bell', choir: 'choir', choir2: 'choir', choir3: 'choir', choir4: 'choir' };
+  const DEF_INST = { pad: 'warm', pad2: 'warm', bass: 'sub', arp: 'arp', arp2: 'arp', lead: 'brass', lead2: 'bell', lead3: 'choirOoh', lead4: 'tpts', choir3: 'choirMenOld', choir4: 'choirMenOld', bell: 'glass', bell2: 'glass', choir: 'ooh', choir2: 'aah' };
   Music._DEF_INST = DEF_INST;
   const LINES = { lead: 1, lead2: 1, lead3: 1, lead4: 1, bell: 1, bell2: 1 };   // lead4: a descant over the tune (the refresh's descant)   // lead3: a third line, the choir singing the tune (the refresh's sing)
 
@@ -515,7 +515,7 @@
         R.tonic = s.tonic !== undefined ? s.tonic : P.tonic + (mod12(R.tpc - tpc + 6) - 6);
       }
       R.segs = expandProg(s.prog, s.bars, R.meter, R.tpc);
-      for (const key of ['pad', 'pad2', 'pad3', 'bass', 'arp', 'arp2', 'drums', 'perc', 'timp', 'lead', 'lead2', 'lead3', 'lead4', 'bell', 'bell2', 'choir', 'choir2', 'choir3']) {
+      for (const key of ['pad', 'pad2', 'pad3', 'bass', 'arp', 'arp2', 'drums', 'perc', 'timp', 'lead', 'lead2', 'lead3', 'lead4', 'bell', 'bell2', 'choir', 'choir2', 'choir3', 'choir4']) {
         let v = s[key] !== undefined ? s[key] : base[key];
         if (v === true) v = base[key];
         if (v) R.L[key] = v;
@@ -1139,7 +1139,7 @@
     }
   }
 
-  const GEN = { pad: genPad, pad2: genPad, pad3: genPad, bass: genBass, arp: genArp, arp2: genArp, drums: genDrums, perc: genDrums, timp: genTimp, choir: genChoir, choir2: genChoir, lead: genLine, lead3: genLine, lead4: genLine, choir3: genPad, lead2: genLine };
+  const GEN = { pad: genPad, pad2: genPad, pad3: genPad, bass: genBass, arp: genArp, arp2: genArp, drums: genDrums, perc: genDrums, timp: genTimp, choir: genChoir, choir2: genChoir, lead: genLine, lead3: genLine, lead4: genLine, choir3: genPad, choir4: genPad, lead2: genLine };
 
   // ---------------------------------------------------------------- tension overlays (layers x1..x3, gated by setIntensity)
   function genTension(C, s) {
@@ -1717,10 +1717,13 @@
       const dir = gain(g.dir); mg.connect(dir); dir.connect(L.in);
       // the early reflections: this seat's walls, floor and ceiling, each from its own direction, a little darker than the direct sound
       const erHp = mk(ctx.createBiquadFilter()), erHp2 = mk(ctx.createBiquadFilter()); erHp.type = erHp2.type = 'highpass'; erHp.frequency.value = erHp2.frequency.value = 220; erHp.Q.value = erHp2.Q.value = 0.7; air.connect(erHp); erHp.connect(erHp2);   // the low end stays centred: a reflection under 150 Hz, panned to its wall, only decorrelated the bass
-      const erLp = mk(ctx.createBiquadFilter()); erLp.type = 'lowpass'; erLp.frequency.value = 5500; erHp2.connect(erLp);
+      const erLp = mk(ctx.createBiquadFilter()); erLp.type = 'lowpass'; erLp.frequency.value = 5500;
+      if (cfg.hallCut) { const ec = mk(ctx.createBiquadFilter()); ec.type = 'peaking'; ec.frequency.value = cfg.hallCut[0]; ec.gain.value = cfg.hallCut[1]; ec.Q.value = num(cfg.hallCut[2], 0.7); erHp2.connect(ec); ec.connect(erLp); } else erHp2.connect(erLp);   // a bigger room with its low mids held back (cfg.hallCut: [Hz, dB, Q]; the hall below too): size without mud
       const WET = { dry: [1.4, 1.2], room: [0.8, 1], hall: [0.35, 0.6] }[wet || 'room'] || [1, 1], erK = num(cfg.er, 1) * WET[1];   // a recording that brought its own room gets less of this one
       for (const e of g.er) { const dd = mk(ctx.createDelay(0.25)); dd.delayTime.value = g.dly + e.dt; const eg = gain(e.g * erK * g.dir), ep = mk(ctx.createStereoPanner()); ep.pan.value = e.pan; erLp.connect(dd); dd.connect(eg); eg.connect(ep); ep.connect(L.er); }
-      const hv = gain(g.hall * num(cfg.hall, 0.3) * WET[0]); air.connect(hv); hv.connect(L.hv);
+      const hv = gain(g.hall * num(cfg.hall, 0.3) * WET[0]);
+      if (cfg.hallCut) { const hc = mk(ctx.createBiquadFilter()); hc.type = 'peaking'; hc.frequency.value = cfg.hallCut[0]; hc.gain.value = cfg.hallCut[1]; hc.Q.value = num(cfg.hallCut[2], 0.7); air.connect(hc); hc.connect(hv); } else air.connect(hv);
+      hv.connect(L.hv);
       return (this.seats[id] = inp);
     }
     duckBeds(T, dur) {
