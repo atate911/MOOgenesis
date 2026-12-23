@@ -231,6 +231,7 @@
     // no detuned copies — a recorded section is already a section). The analogue pad survives as 'analog' for the Zimmer beds.
     warm: smp('strEns', 0.14, { att: 0.25, rel: 1.0, hp: 110, eq: [[250, -2.5, 1], [1600, -1.5, 1.2], [8000, 1.5, 'hs']] }, 'warm'),
     strings: smp('strEns', 0.14, { att: 0.2, rel: 0.9, hp: 110, eq: [[250, -2.5, 1], [8000, 1.5, 'hs']] }, 'strings'),
+    violins2: smp('strEns', 0.14, { att: 0.2, rel: 0.9, hp: 110, seat: 'vln2', eq: [[250, -2.5, 1], [8000, 1, 'hs']] }, 'strings'),   // the second violins, in their own seat at any pitch (the ensemble's seat goes by pitch: above A4 it is the firsts')
     strTrem: smp('strEnsTrem', 0.15, { att: 0.12, hp: 90, eq: [[8000, 2, 'hs']] }, 'strings'),
     tremHi: smp('vln1Trem', 0.13, { att: 1.2, rel: 2.2, hp: 300, eq: [[3000, -2, 1], [9000, 1.5, 'hs']] }, 'strings'),   // the eerie voice of a late era
     cello: smp('vcSus', 0.3, { att: 0.18, rel: 1.0, hp: 60, leg: true, eq: [[250, -2, 1], [2800, 1.5, 0.8], [7000, 1, 'hs']] }, 'strings'),   // the cello section as a singing line
@@ -1687,7 +1688,7 @@
       if (this.def.seating && o2 && (o2.smp || ev.v === 'pluck' || ev.v === 'pad' || ev.v === 'brass')) {   // the concert stage: the recording (or the synthesizer) plays from its place
         // a melodic line stays with its player: seated once, by its first note (the register split is for the chords of an ensemble recording)
         const line = /^(lead|bell)/.test(ev.k || ''), ps = this.partSeat || (this.partSeat = {}), pk = (ev.k || '') + '|' + o2.smp;
-        const key = !o2.smp ? 'synth' : line ? (ps[pk] || (ps[pk] = /^strEns/.test(o2.smp) ? (ev.m >= 55 ? 'vln1' : 'vc') : /^(chorus$|choirOoh|choirHum)/.test(o2.smp) ? (ev.m >= 62 ? 'women' : 'men') : seatOf(o2.smp, ev.m))) : seatOf(o2.smp, ev.m);
+        const key = o2.seat && SEATS[o2.seat] ? o2.seat : !o2.smp ? 'synth' : line ? (ps[pk] || (ps[pk] = /^strEns/.test(o2.smp) ? (ev.m >= 55 ? 'vln1' : 'vc') : /^(chorus$|choirOoh|choirHum)/.test(o2.smp) ? (ev.m >= 62 ? 'women' : 'men') : seatOf(o2.smp, ev.m))) : seatOf(o2.smp, ev.m);
         this.lastSeat = key; dest = this.seatStrip(ev.ly, L, key, !o2.smp ? 'room' : A.Samples && A.Samples.wet ? A.Samples.wet(o2.smp) : 'room'); o3 = Object.assign({}, o2, { humT: num(this.def.ensemble, 1), humP: num(this.def.pitchSpread, 1), pan: 0, width: key === 'synth' ? 1 : Math.min(num(o2.width, 1), SEATS[key][2] * num(this.def.seating.width, 1)) });
       }
       // a render of some seats alone (opts.seats: the stems of a multichannel mix; what takes no seat is a stem of its own): the others play

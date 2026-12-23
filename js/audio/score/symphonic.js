@@ -117,7 +117,7 @@
     const LINE = (inst, oct, vel) => ({ ph: '@', inst, oct, vel, shape: 0.4, swell: 0.3 });
     const FULL = { lead5: LINE('violas', 0, 0.85), lead6: LINE('cellos', -1, 0.85), bell: LINE('oboe', 1, 0.6),
       pad4: { p: 'sus', inst: 'horn', n: 3, reg: [53, 68], vel: 0.7 }, pad5: { p: 'sus', inst: 'strTrem', n: 3, reg: [55, 68], vel: 0.6 } };
-    for (const n of ['B', 'M', 'R']) if (S[n]) { Object.assign(S[n], JSON.parse(JSON.stringify(FULL))); S[n].choir = Object.assign({}, S[n].choir, { n: 4 }); S[n].pad = Object.assign({}, S[n].pad, { n: 4, reg: [62, 80] }); }   // (the held strings from the second violins' register up)
+    for (const n of ['B', 'M', 'R']) if (S[n]) { Object.assign(S[n], JSON.parse(JSON.stringify(FULL))); S[n].choir = Object.assign({}, S[n].choir, { n: 4 }); S[n].pad = Object.assign({}, S[n].pad, { inst: 'violins2', n: 4, reg: [60, 77] }); }   // (the second violins hold the inner harmony; the firsts have the tune)
     S.M.bell2 = LINE('trombones', -1, 0.65); S.M.choir2 = Object.assign({}, S.R.choir2, { reg: [66, 81] });
     S.A2.lead5 = LINE('violas', 0, 0.6); S.A2.pad4 = { p: 'swell', inst: 'horn', n: 3, reg: [50, 65], vel: 0.5 };
     // the opening (once: the loop returns to the theme): a hush, the deep men and the basses over their sine with the low strings trembling, and
