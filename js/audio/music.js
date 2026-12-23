@@ -307,6 +307,7 @@
   // colour): never swapped by the refresh; played as a held bed (choir3, voice-led like strings) with long entries and releases
   const OLD_MEN = 0.33;   // the old men's choir a little more present throughout (the user), 3 dB over its first level
   INST.choirMenOldLine = smp('chorusMen', OLD_MEN, { att: 0.12, rel: 1.3, hp: 100, hum: 1.5, alt: true, eq: [[5000, 2.5, 'hs']] }, 'uuh');   // the old men singing a line (their own articulation)
+  INST.choirMenDeep = smp('chorusMen', OLD_MEN, { att: 1.6, rel: 2.5, hp: 42, hum: 1.5, eq: [[105, 3, 0.8], [320, -2, 1], [5000, 1, 'hs']] }, 'uuh');   // the old men as basses: no low cut, so the fundamental of their lowest notes (D2 is 73 Hz) is there (with the seat's cut lifted too: seating.deepMen)
   INST.choirMenOld = smp('chorusMen', OLD_MEN, { att: 1.8, rel: 2.5, hp: 90, hum: 1.5, eq: [[5000, 2, 'hs']] }, 'uuh');
   INST.choirMenNew = smp('choirOoh', 0.144, { att: 0.3, rel: 1.4, hp: 70, eq: [[6000, 1.5, 'hs']], range: [38, 78], stretch: 9 }, 'uuh');
   INST.choirMenAhNew = smp('choirOoh', 0.246, { att: 0.3, rel: 1.4, hp: 70, eq: [[6000, 1.5, 'hs']], range: [38, 78], stretch: 9 }, 'aah');
@@ -325,10 +326,10 @@
     drums: { lvl: 0.68, verb: 0.08, stage: 0.32, dly: 0 }, fx: { lvl: 0.6, verb: 0.5, stage: 0.2, dly: 0 },
     x1: { lvl: 0.8, verb: 0.12, dly: 0, i0: 0.12 }, x2: { lvl: 0.7, verb: 0.2, dly: 0.3, i0: 0.38 }, x3: { lvl: 0.9, verb: 0.3, dly: 0, i0: 0.62 },
   };
-  const BUS = { pad: 'pad', pad2: 'pad', pad3: 'pad', bass: 'bass', arp: 'arp', arp2: 'arp', drums: 'drums', perc: 'drums', timp: 'drums', lead: 'lead', lead2: 'lead', lead3: 'lead', lead4: 'lead', bell: 'bell', bell2: 'bell', choir: 'choir', choir2: 'choir', choir3: 'choir', choir4: 'choir' };
-  const DEF_INST = { pad: 'warm', pad2: 'warm', bass: 'sub', arp: 'arp', arp2: 'arp', lead: 'brass', lead2: 'bell', lead3: 'choirOoh', lead4: 'tpts', choir3: 'choirMenOld', choir4: 'choirMenOld', bell: 'glass', bell2: 'glass', choir: 'ooh', choir2: 'aah' };
+  const BUS = { pad: 'pad', pad2: 'pad', pad3: 'pad', pad4: 'pad', pad5: 'pad', bass: 'bass', arp: 'arp', arp2: 'arp', drums: 'drums', perc: 'drums', timp: 'drums', lead: 'lead', lead2: 'lead', lead3: 'lead', lead4: 'lead', lead5: 'lead', lead6: 'lead', bell: 'bell', bell2: 'bell', choir: 'choir', choir2: 'choir', choir3: 'choir', choir4: 'choir' };
+  const DEF_INST = { pad: 'warm', pad2: 'warm', bass: 'sub', arp: 'arp', arp2: 'arp', lead: 'brass', lead2: 'bell', lead3: 'choirOoh', lead4: 'tpts', lead5: 'strings', lead6: 'cellos', pad4: 'horn', pad5: 'strTrem', choir3: 'choirMenOld', choir4: 'choirMenOld', bell: 'glass', bell2: 'glass', choir: 'ooh', choir2: 'aah' };
   Music._DEF_INST = DEF_INST;
-  const LINES = { lead: 1, lead2: 1, lead3: 1, lead4: 1, bell: 1, bell2: 1 };   // lead4: a descant over the tune (the refresh's descant)   // lead3: a third line, the choir singing the tune (the refresh's sing)
+  const LINES = { lead: 1, lead2: 1, lead3: 1, lead4: 1, lead5: 1, lead6: 1, bell: 1, bell2: 1 };   // lead4: a descant over the tune (the refresh's descant)   // lead3: a third line, the choir singing the tune (the refresh's sing)
 
   const DRUMV = {
     kick: { v: 'sample', smp: 'bassDrum', fb: 'kick', fbo: { f: 48, f0: 135, dur: 0.36 }, lvl: 0.85 }, snare: { v: 'sample', smp: 'snare', fb: 'snare', fbo: {}, lvl: 0.7 },
@@ -515,7 +516,7 @@
         R.tonic = s.tonic !== undefined ? s.tonic : P.tonic + (mod12(R.tpc - tpc + 6) - 6);
       }
       R.segs = expandProg(s.prog, s.bars, R.meter, R.tpc);
-      for (const key of ['pad', 'pad2', 'pad3', 'bass', 'arp', 'arp2', 'drums', 'perc', 'timp', 'lead', 'lead2', 'lead3', 'lead4', 'bell', 'bell2', 'choir', 'choir2', 'choir3', 'choir4']) {
+      for (const key of ['pad', 'pad2', 'pad3', 'pad4', 'pad5', 'bass', 'arp', 'arp2', 'drums', 'perc', 'timp', 'lead', 'lead2', 'lead3', 'lead4', 'lead5', 'lead6', 'bell', 'bell2', 'choir', 'choir2', 'choir3', 'choir4']) {
         let v = s[key] !== undefined ? s[key] : base[key];
         if (v === true) v = base[key];
         if (v) R.L[key] = v;
@@ -1139,7 +1140,7 @@
     }
   }
 
-  const GEN = { pad: genPad, pad2: genPad, pad3: genPad, bass: genBass, arp: genArp, arp2: genArp, drums: genDrums, perc: genDrums, timp: genTimp, choir: genChoir, choir2: genChoir, lead: genLine, lead3: genLine, lead4: genLine, choir3: genPad, choir4: genPad, lead2: genLine };
+  const GEN = { pad: genPad, pad2: genPad, pad3: genPad, pad4: genPad, pad5: genPad, bass: genBass, arp: genArp, arp2: genArp, drums: genDrums, perc: genDrums, timp: genTimp, choir: genChoir, choir2: genChoir, lead: genLine, lead3: genLine, lead4: genLine, lead5: genLine, lead6: genLine, choir3: genPad, choir4: genPad, lead2: genLine };
 
   // ---------------------------------------------------------------- tension overlays (layers x1..x3, gated by setIntensity)
   function genTension(C, s) {
@@ -1554,7 +1555,11 @@
           sp.connect(sd0, 0); sp.connect(inv, 1); inv.gain.value = -1; inv.connect(sd0); sd0.gain.value = 0.5;   // side = (L - R) / 2
           let node = sd0; for (let k = 0; k < 2; k++) { const h = mk(ctx.createBiquadFilter()); h.type = 'highpass'; h.frequency.value = lmHz; h.Q.value = 0.707; node.connect(h); node = h; }
           node.connect(sOut); node.connect(sNeg); sNeg.gain.value = -1;
-          m.connect(mg, 0, 0); m.connect(mg, 0, 1); sOut.connect(mg, 0, 0); sNeg.connect(mg, 0, 1);   // L = mid + side', R = mid - side'
+          // the side's steep cut turns its phase (180 degrees at the cutoff), so against an untouched mid every seat between about 200 and 600 Hz
+          // was pulled to the centre or mirrored (the horns centred, the tuba and trombones on the left): the mid takes the same turn, an
+          // all-pass (the two cuts in series are a fourth-order Linkwitz-Riley, whose phase is exactly this). The published master is left as it was.
+          let mid = m; if (def._sym) { mid = mk(ctx.createBiquadFilter()); mid.type = 'allpass'; mid.frequency.value = lmHz; mid.Q.value = 0.707; m.connect(mid); }
+          mid.connect(mg, 0, 0); mid.connect(mg, 0, 1); sOut.connect(mg, 0, 0); sNeg.connect(mg, 0, 1);   // L = mid + side', R = mid - side'
           mg.connect(out); post = out;
         }
         post.connect(this.bus); post.connect(sv); sv.connect(this.verb); post.connect(sd); sd.connect(this.delay.in); post.connect(ss); ss.connect(this.stage);
@@ -1704,7 +1709,7 @@
       let air = mk(ctx.createBiquadFilter()); air.type = 'highshelf'; air.frequency.value = 5000; air.gain.value = g.air; d.connect(air);
       const EQ = cfg.eq !== false && SEAT_EQ[key];   // the seat's channel EQ (direct sound and reflections alike: it is the instrument's tone)
       if (EQ) {
-        const hp = mk(ctx.createBiquadFilter()); hp.type = 'highpass'; hp.frequency.value = EQ[0]; hp.Q.value = 0.6; air.connect(hp); let nd = hp;
+        const hp = mk(ctx.createBiquadFilter()); hp.type = 'highpass'; hp.frequency.value = key === 'men' && cfg.deepMen ? 42 : EQ[0]; hp.Q.value = 0.6; air.connect(hp); let nd = hp;
         for (const [f, db, q] of EQ[1]) { const b = mk(ctx.createBiquadFilter()); b.type = q === 'hs' ? 'highshelf' : q === 'ls' ? 'lowshelf' : 'peaking'; b.frequency.value = f; b.gain.value = db; if (typeof q === 'number') b.Q.value = q; nd.connect(b); nd = b; }
         air = nd;
       }

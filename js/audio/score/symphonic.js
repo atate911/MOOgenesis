@@ -93,9 +93,9 @@
   // phrase swells further into the next.
   {
     const d = T('title:grand:original'), S = {}; for (const s of d.sec) S[s.n] = s;
-    d.hidden = true; d.variantOf = 'title'; d.trim *= 1.11; d.desc = 'The reference: the main theme, grand reading, each section of the orchestra in its own register, on a scoring stage';
-    d.seating = { hall: 0.3, er: 0.7, spread: 1.25, width: 0.65, hallCut: [330, -9, 0.6] };
-    const OLD = (vel) => ({ p: 'sus', inst: 'choirMenOld', n: 2, reg: [38, 52], open: true, vel, tie: true });
+    d.hidden = true; d.variantOf = 'title'; d.trim *= 1.04; d.symTone = Object.assign({}, d.symTone, { pres: 3.6, hi: 5.5 }); d.desc = 'The reference: the main theme, grand reading, each section of the orchestra in its own register, on a scoring stage';
+    d.seating = { hall: 0.3, er: 0.7, spread: 1.05, width: 0.65, hallCut: [330, -9, 0.6], deepMen: true };
+    const OLD = (vel) => ({ p: 'sus', inst: 'choirMenDeep', n: 2, reg: [38, 52], open: true, vel, tie: true });
     for (const s of d.sec) {
       s.pad2 = Object.assign({}, s.pad2, { reg: [45, 59], n: 2, open: true });
       if (s.pad3 && s.pad3.inst === 'bassClar') s.pad3.vel *= 0.6;   // the bass clarinet doubles the basses at pitch: a colour on them, not a second bass
@@ -103,16 +103,42 @@
       if (s.pad.reg[0] < 60) s.pad = Object.assign({}, s.pad, { reg: [60, Math.max(79, s.pad.reg[1])] });   // the held violins and violas over the solo cello and horn, not in their octave
       if (s.choir3 && s.choir3.inst === 'choirMenOld') delete s.choir3;   // (their old bed, in close chords)
       s.choir4 = OLD(0.5);
+      if (!s.choir3) s.choir3 = { p: 'sus', inst: 'choirMenDeep', root: true, n: 1, reg: [38, 49], vel: 0.6, tie: true };   // the basses among them, alone on the root with the double basses and the sine an octave below: the deep, haunting floor of the piece
     }
     for (const n of ['A2', 'B', 'M', 'R']) if (S[n]) { delete S[n].lead2.harm; delete S[n].lead2.hvel; S[n].choir4.vel = 0.75; }
     // the swells: each phrase climbs further and hands over to the next
     const CRES = { I1: [0.36, 0.56], I2: [0.46, 0.72], A2: [0.54, 0.88], B: [0.95, 1.22], M: [0.9, 1.24], R: [1.16, 0.78] };
     for (const n in CRES) if (S[n]) S[n].cres = CRES[n];
-    const K = { intro: 1.3, A: 1.2, S1: 1.3, I1: 1.2, I2: 1.2, S2: 1.3, S3: 1.15, L: 1.2, E: 1.25, Z: 1.25 };   // the quiet sections, where the master no longer lifts them
+    // the whole orchestra, in the climaxes: size is sections playing, not level. The strings take the tune in three octaves (the first violins
+    // already above; the violas at pitch; the cellos an octave under), the oboes with them an octave up; the horns and trombones
+    // hold the harmony as a brass choir where a full orchestra's body is (the refresh's parallel harmony under the tune is gone: held chords
+    // leave the tune clear), the violas and seconds shake it in tremolo, and both choirs sing in four parts. The trumpets' statement
+    // gathers them one step at a time (the violas and the held horns first), so the climax is where everyone arrives.
+    const LINE = (inst, oct, vel) => ({ ph: '@', inst, oct, vel, shape: 0.4, swell: 0.3 });
+    const FULL = { lead5: LINE('violas', 0, 0.85), lead6: LINE('cellos', -1, 0.85), bell: LINE('oboe', 1, 0.6),
+      pad4: { p: 'sus', inst: 'horn', n: 3, reg: [53, 68], vel: 0.7 }, pad5: { p: 'sus', inst: 'strTrem', n: 3, reg: [55, 68], vel: 0.6 } };
+    for (const n of ['B', 'M', 'R']) if (S[n]) { Object.assign(S[n], JSON.parse(JSON.stringify(FULL))); S[n].choir = Object.assign({}, S[n].choir, { n: 4 }); S[n].pad = Object.assign({}, S[n].pad, { n: 4, reg: [62, 80] }); }   // (the held strings from the second violins' register up)
+    S.M.bell2 = LINE('trombones', -1, 0.65); S.M.choir2 = Object.assign({}, S.R.choir2, { reg: [66, 81] });
+    S.A2.lead5 = LINE('violas', 0, 0.6); S.A2.pad4 = { p: 'swell', inst: 'horn', n: 3, reg: [50, 65], vel: 0.5 };
+    // the opening (once: the loop returns to the theme): a hush, the deep men and the basses over their sine with the low strings trembling, and
+    // out of it one chord on D from the double basses to the flutes, the whole orchestra and both choirs, which settles into the theme
+    const C1 = (inst, oct, vel) => ({ ph: 'OPEN', inst, oct, vel, shape: 0, swell: 0 }), J = x => JSON.parse(JSON.stringify(x)), B = S.B; d.ph.OPEN = '8:12';
+    S.hush = { n: 'hush', bars: 2, cres: [0.14, 0.5], prog: 'I I', pad: { p: 'swell', inst: 'strTrem', n: 4, reg: [50, 69], vel: 0.8 }, pad2: J(S.intro.pad2), pad3: J(S.intro.pad3), bass: J(S.intro.bass), choir: false, choir2: false,
+      choir3: J(S.intro.choir3), choir4: J(S.intro.choir4), timp: { pat: '................', roll: 1, vel: 0.5 }, drums: false, breath: false, rise: 1 };
+    S.chord = { n: 'chord', bars: 3, cres: [1.25, 0.5], prog: 'I I I', cr: true, lead: C1('tpts', 0, 0.95), lead2: C1('horn', -1, 0.9), lead3: C1('flutes', 2, 0.6), lead4: C1({ p: 'strings', lvl: 0.32 }, 1, 0.85), lead5: C1('violas', 0, 0.8), lead6: C1('cellos', -1, 0.85),
+      bell: C1('oboe', 1, 0.6), bell2: C1('trombones', -1, 0.75), pad: J(B.pad), pad2: J(B.pad2), pad3: J(B.pad3), pad4: J(B.pad4), pad5: J(B.pad5), bass: J(B.bass), choir: J(B.choir), choir2: J(B.choir2), choir3: { p: 'sus', inst: 'tpts', n: 3, reg: [57, 74], vel: 0.55 }, choir4: J(B.choir4),
+      timp: { pat: ['X...............', '................', '................'], vel: 1 }, drums: { bd: 'X...............', vel: 0.9 }, breath: false, verb: 0.9, subBass: 1.5 };
+    S.chord.drums.bd = at(3, { 0: 'X...............' });
+    S.intro.bars = 4; S.intro.prog = 'I IV I IV'; S.intro.cres = [0.46, 0.3];
+    d.sec.unshift(S.hush, S.chord);
+    const K = { hush: 1.3, intro: 1.3, A: 1.2, S1: 1.3, I1: 1.2, I2: 1.2, S2: 1.3, S3: 1.45, L: 1.2, E: 1.25, Z: 1.25 };   // the quiet sections, where the master no longer lifts them
     for (const n in K) if (S[n]) { const k = K[n]; S[n].mixK = { pad: k, bass: k, arp: k, lead: k, bell: k, choir: k, drums: k }; }
     // by part, measured against the whole: the timpani 4 to 5 dB under it, the old men and the choirs a presence and not a haze, the flutes over the horn
-    const PART = { intro: { choir4: 2 }, A: { choir4: 2.2, choir2: 2.6 }, S1: { choir4: 2 }, I1: { choir4: 1.7 }, I2: { choir4: 2, lead3: 2.6 }, S2: { choir4: 2 }, A2: { timp: 2.4, choir4: 1.6, choir: 2.2, choir2: 2.6 },
-      B: { timp: 1.8, choir4: 1.5, choir: 1.15, choir2: 2 }, S3: { choir4: 2 }, M: { timp: 1.75, choir4: 1.45 }, R: { timp: 3.2, choir4: 1.5, choir2: 2.2 }, L: { choir4: 2, choir2: 2 }, E: { choir4: 2 }, Z: { choir4: 2 } };
+    const PART = { hush: { choir4: 2.4, choir3: 2 }, chord: { timp: 2.2, choir4: 2.1, choir: 2.4, choir2: 3, choir3: 1, pad3: 1.4, pad4: 2.5, pad5: 4, lead5: 1.4, bell: 1.5, bell2: 1.1, bass: 1.45, lead3: 1.2 }, intro: { choir4: 2 }, A: { choir4: 2.2, choir2: 2.6 }, S1: { choir4: 2 }, I1: { choir4: 1.7 }, I2: { choir4: 2, lead3: 2.6 }, S2: { choir4: 2 }, A2: { timp: 2.6, choir4: 1.9, choir: 2.8, choir2: 3, choir3: 1.5, pad4: 3.2, lead5: 1.7, bass: 1.3 },
+      B: { timp: 2.2, choir4: 2.1, choir: 2.4, choir2: 3, choir3: 1.1, pad3: 1.4, pad4: 2.5, pad5: 4, lead5: 1.4, bell: 1.5, bell2: 1.1, bass: 1.45, arp: 1.25, lead3: 1.2 }, S3: { choir4: 2 },
+      M: { timp: 2.2, choir4: 2.1, choir: 1.9, choir2: 2.8, choir3: 1.1, pad3: 1.5, pad4: 1.8, pad5: 4, lead5: 1.4, bell: 1.7, bell2: 0.9, bass: 1.9, arp: 1.25, lead3: 1.2 },
+      R: { timp: 3.8, choir4: 2.1, choir: 2.2, choir2: 3.2, choir3: 1.5, pad3: 1.6, pad4: 2.4, pad5: 4.4, lead5: 1.4, bell: 1.2, bell2: 1.6, bass: 1.6, arp: 1.25, lead3: 1.2 }, L: { choir4: 2, choir2: 2 }, E: { choir4: 2 }, Z: { choir4: 2 } };
+    d.subBass = 1.5; for (const n of ['B', 'M', 'R']) S[n].subBass = 1.5;   // the sine an octave under the basses, at its fullest under the fuller orchestra
     for (const n in PART) if (S[n]) { const m = S[n].mixK = S[n].mixK || {}; for (const k in PART[n]) m[k] = PART[n][k] * (K[n] || 1); }
     Track('title:reference', d);
   }
