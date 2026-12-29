@@ -33,16 +33,20 @@
   };
 
   // ---- persistence --------------------------------------------------------------------------------------------------------------
-  G.saveSlot = slot => { if (!G.S) return false; const ok = M.Save.save(slot, G.S); M.Bus.emit(ok ? 'saved' : 'save:failed', slot); return ok; };
+  G.saveSlot = slot => { if (!G.S || G.busy) return false; const ok = M.Save.save(slot, G.S); M.Bus.emit(ok ? 'saved' : 'save:failed', slot); return ok; };
   G.autosave = () => G.saveSlot('auto');
   G.loadSlot = slot => { const S = M.Save.load(slot); return S ? G.loadState(S) : false; };
   // server slots (MOO.Save.Server): Promises; they reject with a message for the player
-  G.saveServer = slot => (G.S ? M.Save.Server.save(slot, G.S).then(() => { M.Bus.emit('saved', 'server:' + slot); return true; }) : Promise.resolve(false));
+  G.saveServer = slot => G.busy ? Promise.reject(new Error('Wait for the turn to finish.')) : (G.S ? M.Save.Server.save(slot, G.S).then(() => { M.Bus.emit('saved', 'server:' + slot); return true; }) : Promise.resolve(false));
   G.loadServer = slot => M.Save.Server.load(slot).then(S => G.loadState(S));
-  G.loadState = function (S) {
-    G.abortTurn();                                                  // loading mid-turn would otherwise leave Game.busy stuck on the abandoned turn
-    G.S = S; G.sel = { star: G.player().capital, fleet: -1 };
+  G.loadState = function (candidate) {
+    // Rebuild derived data on an isolated copy. Even a failed refresh leaves an active turn intact.
+    const S = M.Save.deserialize(JSON.stringify(candidate));
     Sim.Fleet.updateRange(S); Sim.Vis.update(S); Sim.Econ.refresh(S);
+    M.Save.validate(S);
+    G.abortTurn();
+    G.S = S; G.sel = { star: S.empires[S.playerId].capital, fleet: -1 };
+    G.last = null; G.history = [];
     M.Bus.emit('game:loaded', S);
     if (M.UI && M.UI.Screens && M.UI.Screens.has('galaxy')) M.UI.Screens.go('galaxy');
     return true;
@@ -111,12 +115,17 @@
   const skipAnswer = (it, S) => { if (!Object.prototype.hasOwnProperty.call(SKIP_ANSWERS, it.type)) return undefined; const v = SKIP_ANSWERS[it.type]; return typeof v === 'function' ? v(it, S) : v; };
   G.skipWait = null;
   G.pending = null;                 // {type, it, answer(v)} while the turn waits on an interrupt (the UI shows what is being waited for)
-  let runToken = 0, abortWait = null;
-  // Abandon the turn in progress (load / quit / new game): the generator is closed and its state is left as it is, never autosaved.
+  let runToken = 0, abortWait = null, checkpoint = null;
+  function rollback() {
+    G.S = checkpoint.state;
+    G.sel = checkpoint.selection;
+    checkpoint = null;
+  }
+  // Abandon the turn in progress (load / quit / new game): the generator is closed and the pre-turn state is restored.
   // Returns true when a turn was running. Synchronous as far as callers are concerned: Game.busy is false on return.
   G.abortTurn = function () {
     if (!G.busy) return false;
-    runToken++; G.busy = false;
+    runToken++; rollback(); G.busy = false;
     const w = abortWait; abortWait = null;
     if (w) w(ABORTED);
     G.pending = null; G.skipWait = null;
@@ -126,11 +135,14 @@
   G.answerPending = function (v) { const p = G.pending; if (p) p.answer(v); return !!p; };
   G.endTurn = async function () {
     if (!G.S || G.busy) return null;
-    G.busy = true; M.Bus.emit('turn:processing', true);
     const S = G.S, t0 = performance.now(), seen = [], token = ++runToken;
     const live = () => token === runToken;
+    checkpoint = { state: M.Save.deserialize(M.Save.serialize(S)), selection: { ...G.sel } };
+    G.busy = true;
     let over = null, failed = null;
     try {
+      M.Bus.emit('turn:processing', true);
+      if (!live()) return null;
       const gen = Sim.Turn.run(S);
       let r = gen.next();
       while (!r.done) {
@@ -144,25 +156,31 @@
         });
         try { ans = h ? await Promise.race([h(it, S), escP]) : undefined; } catch (e) { console.error('[interrupt ' + it.type + ']', e); ans = SKIPPED; }      // a broken scene answers like a skip: the harmless choice
         clearTimeout(wd);
-        G.skipWait = null; abortWait = null; G.pending = null;
         if (ans === ABORTED || !live()) { try { gen.return(); } catch (e) { /* ignore */ } return null; }
+        G.skipWait = null; abortWait = null; G.pending = null;
         if (ans === SKIPPED) { ans = skipAnswer(it, S); console.warn('[turn] interrupt "' + it.type + '" skipped by the player'); M.Bus.emit('turn:skipped', it.type); }
         seen.push(it.type);
         try { M.Bus.emit('turn:item', it, ans); } catch (e) { console.warn('[turn:item]', e); }      // the galaxy's "Last turn" log (ui/turnlog.js)
+        if (!live()) return null;
         r = gen.next(ans);
       }
+      M.Save.validate(S);
       over = r.value || null;
     } catch (e) {
-      failed = e; console.error('[turn] the turn pipeline threw; the state is mid-turn and was NOT autosaved', e);
+      failed = e || new Error('Turn failed'); console.error('[turn] failed', failed);
     } finally {
       if (live()) {
+        if (failed) rollback(); else checkpoint = null;
         G.busy = false; G.pending = null; G.skipWait = null; abortWait = null;
         G.last = { ms: performance.now() - t0, interrupts: seen, over, error: failed };
         if (!failed && M.Settings.get('autosave')) G.autosave();                                       // never overwrite the autosave with a half-processed turn
-        M.Bus.emit('turn:processing', false); M.Bus.emit('turn:end', S, G.last); M.Bus.emit('state');
+        M.Bus.emit('turn:processing', false); M.Bus.emit('turn:end', G.S, G.last); M.Bus.emit('state');
       }
     }
-    if (failed) throw failed;
+    if (failed && live()) {
+      M.Bus.emit('game:loaded', G.S);
+      throw failed;
+    }
     return G.last;
   };
 

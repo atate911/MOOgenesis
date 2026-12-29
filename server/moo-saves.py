@@ -6,7 +6,7 @@
 #
 # The web server asks GET /api/auth before serving any game file (nginx auth_request / Caddy forward_auth):
 # 204 = let it through, 401 = show the password page instead. Saves are opaque blobs (the browser gzips them),
-# one file per slot plus a small .json with the slot's summary. No accounts, no versioning: a convenience store.
+# one .slot file containing a JSON header line and the original bytes. No accounts, no versioning: a convenience store.
 #
 # Config file: `key = value` lines, `#` starts a comment line (only at the start, so a password may contain #).
 # Re-read whenever it changes, no restart needed.
@@ -120,9 +120,35 @@ def read_secret(data_dir, create=True):
 
 def write_atomic(path, data):
     tmp = '%s.tmp.%d.%d' % (path, os.getpid(), threading.get_ident())
-    with open(tmp, 'wb') as f:
-        f.write(data)
-    os.replace(tmp, path)
+    try:
+        with open(tmp, 'wb') as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    finally:
+        try:
+            os.remove(tmp)
+        except FileNotFoundError:
+            pass
+
+
+# A reader holds one file descriptor across both fields, even if another request
+# replaces the slot. Legacy pairs are read-only until explicit deletion.
+def read_slot(directory, slot, header_only=False):
+    base = os.path.join(directory, slot)
+    try:
+        stream = open(base + '.slot', 'rb')
+    except FileNotFoundError:
+        with open(base + '.json', encoding='utf-8') as f:
+            info = json.load(f)
+        with open(base + '.save', 'rb') as f:
+            return info, None if header_only else f.read()
+    with stream:
+        info = json.loads(stream.readline())
+        if os.fstat(stream.fileno()).st_size - stream.tell() != info['bytes']:
+            raise ValueError('incomplete save')
+        return info, None if header_only else stream.read()
 
 
 def make_token(secret, password):
@@ -896,15 +922,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def list_saves(self):
         d, out = self.saves_dir(), []
-        for name in sorted(os.listdir(d)):
-            if not name.endswith('.json') or not SLOT_RE.match(name[:-5]):
-                continue
+        slots = {name[:-5] for name in os.listdir(d)
+                 if name.endswith(('.slot', '.json')) and SLOT_RE.fullmatch(name[:-5])}
+        for slot in sorted(slots):
             try:
-                with open(os.path.join(d, name), encoding='utf-8') as f:
-                    info = json.load(f)
-                if os.path.exists(os.path.join(d, name[:-5] + '.save')):
-                    out.append({'slot': name[:-5], 'meta': info.get('meta'), 'bytes': info.get('bytes'), 'savedAt': info.get('savedAt')})
-            except (OSError, ValueError):
+                info, _ = read_slot(d, slot, header_only=True)
+                out.append({'slot': slot, 'meta': info.get('meta'), 'bytes': info.get('bytes'), 'savedAt': info.get('savedAt')})
+            except (OSError, ValueError, KeyError, AttributeError, TypeError):
                 continue
         return out
 
@@ -918,20 +942,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(404, {'error': 'not found'})
         slot = m.group(1)
         d = self.saves_dir()
-        blob, meta_path = os.path.join(d, slot + '.save'), os.path.join(d, slot + '.json')
+        base = os.path.join(d, slot)
         if method == 'GET':
             try:
-                with open(meta_path, encoding='utf-8') as f:
-                    info = json.load(f)
-                with open(blob, 'rb') as f:
-                    data = f.read()
-            except (OSError, ValueError):
+                info, data = read_slot(d, slot)
+            except (OSError, ValueError, KeyError, TypeError):
                 return self.send_json(404, {'error': 'empty slot'})
             return self.send(200, data, 'application/octet-stream', {'X-Save-Encoding': info.get('encoding', 'identity')})
         if self.headers.get('X-Requested-With') != 'moo':     # browsers will not add this header cross-site without CORS
             return self.send_json(403, {'error': 'missing X-Requested-With'})
         if method == 'DELETE':
-            for p in (meta_path, blob):
+            # Remove legacy files first so a deletion never exposes an older generation.
+            for p in (base + '.json', base + '.save', base + '.slot'):
                 try:
                     os.remove(p)
                 except FileNotFoundError:
@@ -955,8 +977,10 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(meta, dict):
                 return self.send_json(400, {'error': 'bad X-Save-Meta'})
             info = {'meta': meta, 'encoding': enc, 'bytes': len(data), 'savedAt': int(time.time() * 1000)}
-            write_atomic(blob, data)                            # blob first: a slot listed by its .json always has its data
-            write_atomic(meta_path, json.dumps(info).encode('utf-8'))
+            try:
+                write_atomic(base + '.slot', json.dumps(info).encode('utf-8') + b'\n' + data)
+            except OSError:
+                return self.send_json(500, {'error': 'could not commit save'})
             return self.send_json(200, {'ok': True, 'bytes': len(data)})
         return self.send_json(405, {'error': 'method not allowed'})
 

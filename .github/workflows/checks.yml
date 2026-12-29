@@ -17,6 +17,11 @@ jobs:
         run: node tools/check.js
       - name: Rules tests
         run: node tools/rules-test.js
+      - name: Turn recovery and persistence
+        run: |
+          node --test tools/controller.test.js
+          python3 tools/save-server-test.py
+          node tools/balance/roundtrip.js
       - name: VERSION file matches js/core/ns.js
         run: |
           v=$(tr -d '[:space:]' < VERSION)

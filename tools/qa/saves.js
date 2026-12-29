@@ -35,8 +35,9 @@ const check = (ok, what) => { console.log((ok ? '  ok   ' : '  FAIL ') + what); 
     await page.click('.sl-row[data-slot="2"] .sl-act button');
     await page.waitForFunction(() => !document.querySelector('.sl-modal'), null, { timeout: 10000 });
     const files = fs.readdirSync(path.join(data, 'saves')).sort();
-    check(files.join(',') === '2.json,2.save', 'slot 2 is on the server: ' + files.join(','));
-    const blob = fs.readFileSync(path.join(data, 'saves', '2.save'));
+    check(files.join(',') === '2.slot', 'slot 2 is on the server: ' + files.join(','));
+    const record = fs.readFileSync(path.join(data, 'saves', '2.slot'));
+    const blob = record.subarray(record.indexOf(10) + 1);
     check(blob[0] === 0x1f && blob[1] === 0x8b, 'the save is gzipped (' + Math.round(blob.length / 1024) + ' KB)');
     check(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('moo.save.v1.2')).length) === 0, 'nothing was written to browser slot 2');
 
@@ -65,7 +66,7 @@ const check = (ok, what) => { console.log((ok ? '  ok   ' : '  FAIL ') + what); 
     await page.click('.sl-row[data-slot="2"] .sl-ib.del');
     await page.click('.modal button:has-text("Delete")');
     await page.waitForSelector('.sl-row[data-slot="2"].empty');
-    check(!fs.existsSync(path.join(data, 'saves', '2.save')), 'delete removes the server save');
+    check(!fs.existsSync(path.join(data, 'saves', '2.slot')), 'delete removes the server save');
     await shot('4-deleted');
 
     // logged out: the API refuses, the page asks for the password again

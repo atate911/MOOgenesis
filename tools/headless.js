@@ -10,7 +10,7 @@ const HEADLESS_DIRS = /^js\/(core|data|sim|ai)\//;
 
 function load(opts) {
   opts = opts || {};
-  const ctx = vm.createContext({ console, setTimeout, clearTimeout, setInterval, clearInterval, Math, Date, JSON, Object, Array, Map, Set, WeakMap, Promise, Symbol, Uint8Array, Float32Array, Float64Array, Int32Array, Uint32Array });
+  const ctx = vm.createContext({ performance, localStorage: opts.storage, console: opts.console || console, setTimeout, clearTimeout, setInterval, clearInterval, Math, Date, JSON, Object, Array, Map, Set, WeakMap, Promise, Symbol, Uint8Array, Float32Array, Float64Array, Int32Array, Uint32Array });
   ctx.window = ctx; ctx.globalThis = ctx;
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/manifest.js'), 'utf8'), ctx, { filename: 'manifest.js' });
   const files = ctx.MOO_MANIFEST.js.filter(f => HEADLESS_DIRS.test(f));
