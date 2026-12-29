@@ -5,6 +5,7 @@ Versions follow `MAJOR.MINOR.PATCH`; the live version is the `VERSION` file.
 
 ## Unreleased
 
+- An easter egg about the GNN presenter, for players to find (`js/ui/offair.js` says how).
 - GNN airs a little more often: about one bulletin in 18 turns instead of one in 27 (six AI-played games, 1,119 turns), and the
   long silences (40 to 136 turns) are capped. The broadcast filter is unchanged; a quiet-spell rule is added: when nothing has aired
   for 15 turns and nothing airs this turn, the desk takes one story off the wire, the weightiest archived item of the turn (an

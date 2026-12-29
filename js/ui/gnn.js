@@ -288,6 +288,7 @@
     .gnn-lt.in .gnn-lt-bar::after { animation:gnn-sheen 1s .1s ease-out both; }
     .gnn-lt-logo { flex:none; width:calc(var(--u)*9); display:grid; place-items:center; margin:max(2px, calc(var(--u)*.2)) 0 max(2px, calc(var(--u)*.2)) max(2px, calc(var(--u)*.2));
       border-right:1px solid var(--brass-line-3); background:radial-gradient(circle at 50% 42%, rgba(70,96,210,.5), rgba(20,28,80,0) 72%); }
+    .gnn-lt-logo, .gnn-title-logo { pointer-events:auto; }
     .gnn-lt-logo svg { width:calc(var(--u)*6.8); height:auto; display:block; }
     .gnn-lt-txt { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:calc(var(--u)*.45); padding:calc(var(--u)*1) calc(var(--u)*1.6) calc(var(--u)*1.1) calc(var(--u)*2); }
     .gnn-lt.in .gnn-lt-txt { animation:gnn-reveal .55s .08s var(--ease) both; }
@@ -1905,10 +1906,21 @@
     flashEl = h('div.gnn-flash'); fadeEl = h('div.gnn-fade');
     root = h('div.gnn', { tabindex: '-1', role: 'region', 'aria-label': 'Galactic News Network broadcast' },
       stage, h('div.gnn-shade'), mon, rank, lt, tk, hud, ttl, srLive, flashEl, cutEl, fadeEl);
-    root.addEventListener('click', e => { if (e.target.closest && e.target.closest('.gnn-hud')) return; act('next'); });
+    root.addEventListener('click', e => { if (e.target.closest && e.target.closest('.gnn-hud')) return; if (e.target.closest && e.target.closest('.gnn-lt-logo, .gnn-title-logo')) { globeTap(); return; } act('next'); });
     root.addEventListener('contextmenu', e => { e.preventDefault(); act('skip'); });
     el.appendChild(root);
     R = null;
+  }
+
+  // easter egg: five quick taps on the GNN globe open the hidden magazine (offair.js); the broadcast holds meanwhile. Taps on the globe
+  // therefore never advance the bulletin.
+  let globeN = 0, globeT = 0;
+  function globeTap() {
+    const now = performance.now(); globeN = now - globeT < 700 ? globeN + 1 : 1; globeT = now;
+    if (globeN < 5 || !R || R.finishing || !UI.offAir) return;
+    globeN = 0;
+    const run = R, held = R.paused; R.paused = true; syncPause();
+    UI.offAir().then(() => { if (R === run && !held) { R.paused = false; syncPause(); } });
   }
 
   // position every overlay from the studio's layout rects (and --u, the unit all sizes derive from)
@@ -2404,7 +2416,7 @@
     const raceSel = h('select.field', { 'aria-label': 'Filter by race' }, h('option', { value: 'all' }, 'All races'), races.map(r => h('option', { value: r }, raceName(r))));
     raceSel.addEventListener('change', () => { flt.race = raceSel.value; flt.limit = PAGE; render(); });
     const search = h('input.field', { type: 'text', placeholder: 'Search headlines...', maxlength: 60, 'aria-label': 'Search headlines' });
-    search.addEventListener('input', U.debounce(() => { flt.q = search.value.trim().toLowerCase(); flt.limit = PAGE; render(); }, 120));
+    search.addEventListener('input', U.debounce(() => { if (UI.offAir && /^\s*(off[ -]?air|veyl)\s*$/i.test(search.value)) { search.value = ''; UI.offAir(); }   /* easter egg: the hidden magazine (offair.js) */ flt.q = search.value.trim().toLowerCase(); flt.limit = PAGE; render(); }, 120));
     const row = e => {
       const g = GROUPS[e.grp];
       return h('div.gnn-arow', h('span.gnn-achip', { style: { '--c': cssHex(g.css) } }, iconNode(g.icon), humanize(e.cat)), h('span.gnn-ahl', e.headline),

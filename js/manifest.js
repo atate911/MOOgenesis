@@ -115,6 +115,7 @@ window.MOO_MANIFEST = {
     'js/ui/flow.js',
     'js/ui/turnlog.js',
     'js/ui/gnn.js',
+    'js/ui/offair.js',
     'js/ui/ledger-planets.js',
     'js/ui/ledger-fleets.js',
     'js/ui/overview.js',
@@ -152,7 +153,7 @@ window.MOO_MANIFEST = {
   defer: [
     'js/gfx/scenes.js',
     'js/ui/galaxymap.js', 'js/ui/galaxy.js', 'js/ui/side-colony.js', 'js/ui/side-misc.js', 'js/ui/phone-galaxy.js', 'js/ui/flow.js',
-    'js/ui/turnlog.js', 'js/ui/gnn.js', 'js/ui/ledger-planets.js', 'js/ui/ledger-fleets.js', 'js/ui/overview.js', 'js/ui/system.js',
+    'js/ui/turnlog.js', 'js/ui/gnn.js', 'js/ui/offair.js', 'js/ui/ledger-planets.js', 'js/ui/ledger-fleets.js', 'js/ui/overview.js', 'js/ui/system.js',
     'js/ui/design.js', 'js/ui/phone-design.js', 'js/ui/tech.js', 'js/ui/phone-research.js', 'js/ui/techtree.js', 'js/ui/races.js',
     'js/ui/audience.js', 'js/ui/council.js', 'js/ui/spyscenes.js', 'js/ui/endings.js', 'js/ui/combat.js', 'js/ui/combat-fx.js',
     'js/ui/landing.js', 'js/ui/scoreplayer-notes.js', 'js/ui/scoreplayer.js', 'js/ui/gamemenu.js', 'js/ui/soundscape.js',
