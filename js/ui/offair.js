@@ -40,6 +40,7 @@
     'race-neutral-gnn-studio-background': ['The studio, empty', '50% 50%'],
     'gnn-open-offair-leather': ['Between takes, feet on the desk', '50% 50%'],
     'gnn-open-offair': ['Between takes, feet on the desk, the other way round', '50% 50%'],
+    'gnn-open-offair-desk': ['After hours, reclining on the studio desk', '50% 50%'],
     'gnn-idgaf': ['Feet up in front of the big screen', '50% 50%'],
   };
   const ORDER = Object.keys(PHOTOS);
@@ -60,39 +61,41 @@
 
     page('oa-toc oa-paper', 'Contents', pic('gnn-open-wide', 'oa-a') + '<div class="oa-t"><h2>In this issue</h2><ol>' +
       CONTENTS.map(c => '<li><button type="button" data-go="' + (c[0] - 1) + '"><i>' + c[0] + '</i><span><b>' + c[1] + '</b>' + c[2] + '</span></button></li>').join('') +
-      '</ol><p class="oa-note">Well, well. Look who went poking around in the archive. Ten empires agree on nothing except her, and we have the viewing figures for the bulletins with no news in them. She has seen every page of this and asked for one change: more legs.</p></div>'),
+      '</ol><p class="oa-note">She reviewed the proofs and asked for one change. More legs.</p></div>'),
 
-    page('oa-faces oa-paper', 'Seven faces', '<header><h2>Seven faces</h2><p>The Veyl are a quiet people of scholars and archivists, famed for their restraint. Then there is this one. She can say “grain tariffs” and four admirals have to sit down.</p></header><div class="oa-row">' +
+    page('oa-faces oa-paper', 'Seven faces', '<header><h2>Seven faces</h2><p>She can say “grain tariffs” and four admirals have to sit down.</p></header><div class="oa-row">' +
       face('neutral', 'Resting bombshell face. Nothing neutral about it.') + face('encouraging', 'You founded a colony? Oh, <em>well done</em>, you.') + face('wry', 'She knows what you did. She rather liked it.') +
       face('presenting', 'The rankings are over there. Nobody has ever looked over there.') + face('serious', 'Your fleet is gone. She could hold you. She won’t.') + face('urgent', 'Something enormous is approaching. Do sit up.') + face('breaking', 'She leans in. The galaxy leans in back.') + '</div>'),
 
-    page('oa-call', 'Call time', pic('gnn-open-backstage-rear', 'oa-a') + '<div class="oa-t"><h2>Call time</h2><p>The dress has no back. Wardrobe says it was delivered that way. Wardrobe has been given a raise.</p></div>' +
+    page('oa-call', 'Call time', pic('gnn-open-backstage-rear', 'oa-a') + '<div class="oa-t"><h2>Call time</h2><p>The dress has no back. Wardrobe got a raise.</p></div>' +
       pic('gnn-open-backstage-window', 'oa-b') + pic('gnn-open-backstage-notes', 'oa-c') + pic('gnn-open-backstage-script', 'oa-d')),
 
     page('oa-talk oa-paper', 'The interview', pic('gnn-open-stool', 'oa-a') + '<div class="oa-t"><h2>“My eyes are up here. Take your time.”</h2><dl>' +
-      '<dt>Do you know the effect you have?</dt><dd>I have a mirror, darling, and the ratings. They agree.</dd>' +
-      '<dt>Is the stool strictly necessary?</dt><dd>The stool is for the legs. The legs are for the ratings. Do keep up.</dd>' +
       '<dt>Does it distract from the news?</dt><dd>I once announced a supernova and got nine thousand letters about my shoes.</dd>' +
       '<dt>Has an emperor ever made a pass at you?</dt><dd>Six. One sent a moon. I kept the moon.</dd>' +
       '<dt>Are you seeing anyone?</dt><dd>Everyone, dear. Every evening, in ten languages.</dd></dl></div>' + pic('gnn-open-behind', 'oa-b')),
 
-    page('oa-dress', 'The dress', pic('gnn-open-ready', 'oa-a') + '<div class="oa-t"><h2>The dress</h2><p>It comes out for good news: a colony, a discovery, a census. It is held up by brass trim, engineering and sheer nerve. Census viewing is up four hundred per cent.</p></div>' +
+    page('oa-dress', 'The dress', pic('gnn-open-ready', 'oa-a') + '<div class="oa-t"><h2>The dress</h2><p>Held up by brass trim and sheer nerve. Census viewing is up four hundred per cent.</p></div>' +
       pic('gnn-open-script', 'oa-b') + pic('gnn-open-handoff', 'oa-c')),
 
-    page('oa-jacket oa-paper', 'The jacket', pic('gnn-open-cue', 'oa-a') + pic('gnn-open-window', 'oa-b') + '<div class="oa-t"><h2>The jacket</h2><p>War, plague, a lost fleet: she covers up, out of respect. Collar to the chin, buttoned to the throat, and a hemline that never got the memo.</p><p>The network calls it sombre. The letters page calls it “somehow worse”.</p></div>' +
+    page('oa-jacket oa-paper', 'The jacket', pic('gnn-open-cue', 'oa-a') + pic('gnn-open-window', 'oa-b') + '<div class="oa-t"><h2>The jacket</h2><p>Buttoned to the throat for bad news. The hemline never got the memo.</p></div>' +
       pic('gnn-open-desk-cue', 'oa-c')),
 
-    page('oa-pen oa-paper', 'Red pen', pic('gnn-open-bend-front', 'oa-a') + '<div class="oa-t"><h2>Red pen</h2><p>There is a chair. There has always been a chair. She says she edits better like this, and three camera crews have volunteered to check.</p>' +
+    page('oa-pen oa-paper', 'Red pen', pic('gnn-open-bend-front', 'oa-a') + '<div class="oa-t"><h2>Red pen</h2><p>She says she edits better standing up.</p>' +
       '<blockquote>“<del>In what observers are describing as an unprecedented development,</del> the <del>glorious and undefeated</del> Third Fleet <del>has strategically repositioned</del> <ins>is gone</ins>.”</blockquote></div>' +
       pic('gnn-open-bend-side', 'oa-b') + pic('gnn-open-bend-back', 'oa-c')),
 
-    page('oa-set', 'The set', pic('gnn-open-desk-wide', 'oa-a') + '<div class="oa-t"><h2>The set</h2><p>A glass desk, a planet, the finest studio in known space. You are squinting at the tiny figure in the middle. We know.</p></div>' +
+    page('oa-set', 'The set', pic('gnn-open-desk-wide', 'oa-a') + '<div class="oa-t"><h2>The set</h2><p>A view of the entire planet. You’re still looking at her.</p></div>' +
       pic('gnn-open-desk-notes', 'oa-b') + pic('race-neutral-gnn-studio-background', 'oa-c')),
 
     page('oa-takes', 'Between takes', '<h2>Between takes</h2>' + pic('gnn-open-offair-leather', 'oa-a') + pic('gnn-open-offair', 'oa-b') +
-      '<p>About one bulletin in a hundred, the control room cuts to the desk a few seconds early. The director calls it a timing fault. She calls it Tuesday, and has never once hurried to put her feet down.</p>'),
+      '<p>The director calls it a timing fault. She calls it Tuesday.</p>'),
 
-    page('oa-back', 'Back cover', '<div class="oa-screen">' + pic('gnn-idgaf') + '<div class="oa-t"><h2>That’s the news.</h2><p>You’ve seen everything we’re allowed to print. She’d say she’s blushing, but it isn’t her colour.</p><button type="button" class="oa-btn" data-close>Compose yourself</button></div></div>'),
+    // A surprise before the back cover, intentionally absent from CONTENTS.
+    page('oa-after', 'After hours', pic('gnn-open-offair-desk') +
+      '<div class="oa-signoff"><h2>After hours</h2><p>Some stories never make it to air.</p></div>'),
+
+    page('oa-back', 'Back cover', '<div class="oa-screen">' + pic('gnn-idgaf') + '<div class="oa-t"><h2>That’s the news.</h2><p>You’ve seen everything we’re allowed to print.</p><button type="button" class="oa-btn" data-close>Compose yourself</button></div></div>'),
   ];
 
   const CSS = `
@@ -159,13 +162,19 @@
   .oa-takes { grid-template:"h h" auto "a b" auto "p p" auto / 1fr 1fr; gap:calc(var(--v)*3) calc(var(--v)*.6); align-content:center; background:var(--violet); } .oa-takes h2 { grid-area:h; padding-left:calc(var(--v)*4); font-size:calc(var(--v)*9); } .oa-takes p { grid-area:p; padding-left:calc(var(--v)*4); box-sizing:content-box; }
   .oa .oa-takes .oa-f { height:auto; aspect-ratio:1672/941; }
 
+  .oa-after { background:#04050b; grid-template:100% / 100%; }
+  .oa-after img { object-fit:contain; }
+  .oa-signoff { position:absolute; inset:auto 0 0; padding:8vh 180px max(3vh, 18px) 5vw; pointer-events:none;
+    background:linear-gradient(transparent, rgba(4,5,11,.95)); }
+  html .oa.oa .oa-signoff h2 { color:var(--brass); font-size:calc(var(--v)*4); font-style:italic; }
+  .oa-signoff p { margin-top:.4em; }
   .oa-back { place-items:center; background:#04050b; } .oa-screen { position:relative; width:min(100%, 200vh); aspect-ratio:2; container-type:inline-size; }
   .oa-back .oa-t { position:absolute; left:19%; top:15%; width:44%; } .oa-back h2 { font-size:5.4cqw; } .oa-back p { font-size:max(13px, 1.5cqw); } .oa .oa-btn { display:inline-block; min-height:44px; padding:0 1.4em; border:1px solid var(--brass); color:var(--brass); } .oa .oa-btn:hover { background:var(--brass); color:var(--night); }
 
   .oa-ui button { position:absolute; z-index:3; width:44px; height:44px; display:grid; place-items:center; background:rgba(8,11,24,.72); color:#fff; } .oa-ui button:hover { background:var(--violet); } .oa-ui svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; }
   .oa-ui .oa-x { top:calc(12px + env(safe-area-inset-top)); right:calc(12px + env(safe-area-inset-right)); }
   .oa-ui .oa-nav { bottom:calc(12px + env(safe-area-inset-bottom)); } .oa-ui .oa-prev { right:calc(112px + env(safe-area-inset-right)); } .oa-ui .oa-next { right:calc(12px + env(safe-area-inset-right)); }
-  .oa-ui .oa-no { position:absolute; z-index:3; right:calc(56px + env(safe-area-inset-right)); bottom:calc(12px + env(safe-area-inset-bottom)); width:56px; height:44px; display:grid; place-items:center; background:rgba(8,11,24,.72); font-variant-numeric:tabular-nums; font-size:14px; }
+  .oa-ui .oa-no { position:absolute; z-index:3; right:calc(56px + env(safe-area-inset-right)); bottom:calc(12px + env(safe-area-inset-bottom)); width:56px; height:44px; display:grid; place-items:center; background:rgba(8,11,24,.72); color:var(--brass); font-variant-numeric:tabular-nums; font-size:14px; }
   .oa-ui button:disabled { color:#777; cursor:default; background:rgba(8,11,24,.72); }
   .oa-view { position:absolute; inset:0; z-index:5; display:grid; grid-template:minmax(0,1fr) auto / 100%; background:#05060d; cursor:zoom-out; } .oa-view[hidden] { display:none; }
   .oa-view img { width:100%; height:100%; object-fit:contain; } .oa-view.cut img { background:radial-gradient(ellipse at 50% 40%, #8f86a8, #54406b 55%, #24132f); } .oa-view p { max-width:none; padding:.8em 180px calc(.8em + env(safe-area-inset-bottom)) 1.2em; min-height:68px; display:flex; align-items:center; }
@@ -186,6 +195,10 @@
     .oa-pen { grid-template:"a a" 38vh "t t" auto "b c" minmax(24vh,1fr) / 1fr 1fr; } .oa-pen .oa-t { padding:24px 20px; } .oa-pen blockquote { font-size:20px; }
     .oa-set { grid-template:"a" 1.3fr "t" auto "b" 1fr "c" 1fr / 100%; } .oa-set .oa-t { padding:16px 20px; }
     .oa-takes { grid-template:"h" auto "a" auto "b" auto "p" auto / 100%; gap:16px; } .oa-takes h2, .oa-takes p { padding:0 20px; box-sizing:border-box; }
+    .oa-after { align-content:center; grid-template:auto auto / 100%; }
+    .oa .oa-after .oa-f { height:auto; aspect-ratio:1672/941; }
+    .oa-signoff { position:static; text-align:center; padding:24px 12px; background:none; }
+    html .oa.oa .oa-signoff h2 { font-size:10vw; } .oa-signoff p { margin-inline:auto; }
     .oa-back .oa-screen { width:100%; aspect-ratio:auto; } .oa .oa-back .oa-f { height:auto; aspect-ratio:2; } .oa-back .oa-t { position:static; width:auto; padding:24px 20px; } .oa-back h2 { font-size:11cqw; } .oa-back p { font-size:15px; }
   }
   @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
