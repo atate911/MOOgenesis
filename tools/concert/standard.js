@@ -60,8 +60,9 @@ const AIM = {
   quiet: { lead: [-5, 0], bass: [-12, -5], timp: [-16, -6], drums: [-15, -5], choir: [-13, -5], choir4: [-16, -11.5], arp: [-16, -7], arp3: [-15, -8], lead5: [-12, -6], pad: [-16, -5] },
 };
 // what a piece features comes nearer: the drums of a war piece, the figure of a quick one; a piece kept as written is only ever raised
-const aimOf = (q, t, id) => { const a = Object.assign({}, AIM[q.lv >= 0.9 ? 'full' : 'quiet']); if (q.lv < 0.9 && (t.war || 0) >= 0.5) a.drums = [-11, -5]; if (q.lv < 0.9 && (t.energy || 0) >= 0.5) a.arp = [-11.5, -6.5]; if (id === 'procession') { a.drums = [-6, 0]; if (q.lv > 0.8) a.timp = [-6, 0]; a.lead = [-3.5, 0]; } return a; };   // (the procession's drums drive it: the user)
+const aimOf = (q, t, id) => { const a = Object.assign({}, AIM[q.lv >= 0.9 ? 'full' : 'quiet']); if (q.lv < 0.9 && (t.war || 0) >= 0.5) a.drums = [-11, -5]; if (q.lv < 0.9 && (t.energy || 0) >= 0.5) a.arp = [-11.5, -6.5]; if (id === 'procession') { a.drums = [-6, 0]; if (q.lv > 0.8) a.timp = [-6, 0]; a.lead = [-3.5, 0]; } if (VOICES[id]) { a.choir4 = [-9, -5.5]; a.bass = [-12, -5]; } return a; };   // (the procession's drums drive it: the user)
 const ASIS = { procession: 1 };
+const VOICES = { galaxy10: 1, 'galaxy10:war': 1, galaxy12: 1, galaxy22: 1 };   // the low men are the piece (the user, of The Long Night)
 const BUS = { pad: 'pad', pad2: 'pad', pad3: 'pad', pad4: 'pad', pad5: 'pad', bass: 'bass', arp: 'arp', arp2: 'arp', arp3: 'arp', drums: 'drums', perc: 'drums', timp: 'drums', lead: 'lead', lead2: 'lead', lead3: 'lead', lead4: 'lead', lead5: 'lead', lead6: 'lead', bell: 'bell', bell2: 'bell', choir: 'choir', choir2: 'choir', choir3: 'choir', choir4: 'choir' };
 const FILE = path.join(__dirname, '../../js/audio/score/standard.js');
 const readFit = () => { const s = fs.readFileSync(FILE, 'utf8'); return JSON.parse(s.slice(s.indexOf('/*FIT*/') + 7, s.indexOf('/*END*/'))); };
