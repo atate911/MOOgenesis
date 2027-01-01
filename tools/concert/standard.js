@@ -75,16 +75,33 @@ async function fit(pages, ids) {
     const ks = {}; for (const q of got[id]) for (const k of q.keys) if (AIM.full[k] || AIM.quiet[k]) ks[k] = 1; for (const k of [null, ...Object.keys(ks)]) jobs.push({ id, k }); }
   const total = jobs.length; let n = 0;
   await Promise.all(pages.map(async p => { while (jobs.length) { const j = jobs.shift(), Q = got[j.id]; try {
-    const v = await p.page.evaluate(async ([id, k, end, W, SR]) => { const b = await MOO.Audio.Music.renderOffline(id, end, { from: 0, loop: false, plain: true, intensity: MOO.Audio.Music._tracks[id].gate ? 0.75 : 0, sampleRate: SR, onlyK: k || undefined }), L = b.getChannelData(0), R = b.getChannelData(1); return W.map(([a, z]) => { let e = 0; const i0 = Math.round(a * SR), i1 = Math.min(L.length, Math.round(z * SR)); for (let i = i0; i < i1; i++) e += L[i] * L[i] + R[i] * R[i]; return e / Math.max(1, i1 - i0); }); }, [j.id, j.k, Math.max(...Q.map(q => q.e)), Q.map(q => [q.t, q.e]), 9600]); v.forEach((x, i) => { Q[i].r[j.k || 'ALL'] = x; }); }
+    const v = await p.page.evaluate(async ([id, k, end, W, SR]) => { const b = await MOO.Audio.Music.renderOffline(id, end, { from: 0, loop: false, plain: true, intensity: MOO.Audio.Music._tracks[id].gate ? 0.75 : 0, sampleRate: SR, onlyK: k || undefined }), L = b.getChannelData(0), R = b.getChannelData(1); const h = Math.round(SR / 10); return W.map(([a, z]) => { const o = []; for (let f = Math.round(a * 10); f < Math.round(z * 10) && (f + 1) * h <= L.length; f++) { let e = 0; for (let i = f * h; i < (f + 1) * h; i++) e += L[i] * L[i] + R[i] * R[i]; o.push(+(e / h).toPrecision(3)); } return o; }); }, [j.id, j.k, Math.max(...Q.map(q => q.e)), Q.map(q => [q.t, q.e]), 9600]); v.forEach((x, i) => { Q[i].r[j.k || 'ALL'] = x; }); }
     catch (e) { console.error(j.id, j.k, e.message.split('\n')[0]); await p.again(); if (j.tried) failed[j.id] = 1; else jobs.push({ id: j.id, k: j.k, tried: 1 }); } if (++n % 50 === 0) console.error(n + '/' + total); } }));
   for (const id in failed) { console.error('not fitted (a render failed): ' + id); ids = ids.filter(x => x !== id); }
-  const F = readFit(), tags = await pages[0].page.evaluate(ids => { const o = {}; for (const id of ids) o[id] = MOO.Audio.Music._tracks[id].tags || {}; return o; }, ids);
-  for (const id of ids) for (const q of got[id]) { const aim = aimOf(q, tags[id], id), set = {}, line = [], w = q.r.ALL; if (!(w > 1e-10)) continue; const buses = {};
-    for (const k in q.r) { if (k === 'ALL' || !aim[k]) continue; const l = db(q.r[k] / w); line.push(k + ' ' + l.toFixed(0)); if (l < -45) continue; const g = l < aim[k][0] ? aim[k][0] - l : l > aim[k][1] && q.keys.includes('lead') && !ASIS[id] ? aim[k][1] - l : 0; if (Math.abs(g) < 0.7) continue;
-      const cur = q.mk[k] !== undefined ? q.mk[k] : q.mk[BUS[k]] !== undefined ? q.mk[BUS[k]] : 1; set[k] = Math.max(0.03, Math.min(8, cur * Math.pow(10, Math.max(-14, Math.min(14, g)) / 20))); buses[BUS[k]] = 1; }
-    if (set.choir4 !== undefined && q.keys.includes('choir3')) { const c = k => (q.mk[k] !== undefined ? q.mk[k] : q.mk.choir !== undefined ? q.mk.choir : 1); set.choir3 = Math.min(8, c('choir3') * set.choir4 / c('choir4')); }   // the root voice moves with the men above it
-    for (const k of q.keys) if (buses[BUS[k]] && set[k] === undefined) set[k] = q.mk[k] !== undefined ? q.mk[k] : q.mk[BUS[k]] !== undefined ? q.mk[BUS[k]] : 1;   // (a part named like its bus moves no other part)
-    if (opt.secs) console.log(id.padEnd(20) + q.n.padEnd(9) + line.join('  ')); for (const k in set) set[k] = +set[k].toFixed(3);
+  const tags = await pages[0].page.evaluate(ids => { const o = {}; for (const id of ids) o[id] = MOO.Audio.Music._tracks[id].tags || {}; return o; }, ids), data = {};
+  for (const id of ids) data[id] = { tags: tags[id], secs: got[id] };
+  if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(data));
+  solve(data);
+}
+// The balance from the measurements: every part's power in 0.1 s steps, alone, and the whole. A part is judged by its share of the section; one that
+// plays only now and then is raised no further than 3 dB over the top of its range while it sounds (averaged over the section it would read as
+// missing, and be thrown forward: a stray sound). The whole moves as the parts do, so it is settled by repetition here, not by rendering again.
+function solve(data) {
+  const F = readFit();
+  for (const id in data) for (const q of data[id].secs) { const aim = aimOf(q, data[id].tags, id), W = q.r.ALL; if (!W || !(mean(W) > 1e-10)) continue;
+    const ks = Object.keys(q.r).filter(k => k !== 'ALL'), n = W.length, rest = W.map((w, i) => Math.max(w * 0.05, w - ks.reduce((a, k) => a + (q.r[k][i] || 0), 0))), g = {}, now = k => (q.mk[k] !== undefined ? q.mk[k] : q.mk[BUS[k]] !== undefined ? q.mk[BUS[k]] : 1), own = {};
+    for (const k of ks) { g[k] = 1; const pk = Math.max(...q.r[k]), on = []; q.r[k].forEach((v, i) => { if (v > pk * 0.01) on.push(i); }); own[k] = { m: mean(q.r[k]), on, pm: mean(on.map(i => q.r[k][i])) }; }
+    // (the parts alone add up to more than the whole, whose master evens it: c)
+    const sum = () => W.map((w, i) => rest[i] + ks.reduce((a, k) => a + g[k] * g[k] * (q.r[k][i] || 0), 0)), c = mean(W) / mean(sum()), whole = () => sum().map(x => x * c), play = ks.filter(k => aim[k] && q.keys.includes(k) && own[k].m > 1e-9 && own[k].on.length > n * 0.04 && own[k].on.length >= 10);
+    for (let t = 0; t < 40; t++) { const A = whole(), m = mean(A); for (const k of play) { const o = own[k], l = db(g[k] * g[k] * o.m / m), act = db(g[k] * g[k] * o.pm / mean(o.on.map(i => A[i])));
+      let d = l < aim[k][0] ? Math.max(0, Math.min(aim[k][0] - l, aim[k][1] + 3 - act)) : l > aim[k][1] && q.keys.includes('lead') && !ASIS[id] ? aim[k][1] - l : 0;
+      g[k] = Math.max(0.03 / now(k), Math.min(8 / now(k), 8, g[k] * Math.pow(10, d * 0.5 / 20))); }
+      const b = play.reduce((a, k) => a + g[k] * g[k] * own[k].m, 0), b0 = play.reduce((a, k) => a + own[k].m, 0), z = Math.sqrt(b0 / Math.max(b, 1e-12)); for (const k of play) g[k] *= z; }   // the section keeps its strength: only the balance inside it moves
+    const set = {}, buses = {}; for (const k of play) if (Math.abs(20 * Math.log10(g[k])) >= 0.7) { set[k] = now(k) * g[k]; buses[BUS[k]] = 1; }
+    if (set.choir4 !== undefined && q.keys.includes('choir3')) set.choir3 = Math.min(8, now('choir3') * g.choir4);   // the root voice moves with the men above it
+    for (const k of q.keys) if (buses[BUS[k]] && set[k] === undefined) set[k] = now(k);   // (a part named like its bus moves no other part)
+    if (opt.secs) { const A = whole(), m = mean(A); console.log(id.padEnd(20) + q.n.padEnd(9) + play.map(k => `${k} ${db(own[k].m / mean(W)).toFixed(0)}>${db(g[k] * g[k] * own[k].m / m).toFixed(0)}`).join('  ')); }
+    for (const k in set) set[k] = +set[k].toFixed(3);
     if (Object.keys(set).length) { const f = F[id] = F[id] || {}; f.sec = f.sec || {}; f.sec[q.n] = Object.assign({}, f.sec[q.n], set); } }
   writeFit(F);
 }
@@ -98,6 +115,7 @@ async function trims(pages, res) {
 }
 module.exports = { report, lufs };
 if (require.main === module) (async () => {
+  if (opt.fit && opt.from) { solve(JSON.parse(fs.readFileSync(opt.from, 'utf8'))); return; }   // settle the balance again from kept measurements (after a change to AIM)
   let res;
   if (opt.from) res = JSON.parse(fs.readFileSync(opt.from, 'utf8')); else {
     const { serve, open } = require(path.join(path.resolve(opt.root || path.join(__dirname, '../..')), 'tools/qa/lib')), port = 8100 + process.pid % 800, srv = await serve(port), parts = opt.parts ? opt.parts.split(',') : []; res = {};
@@ -105,7 +123,7 @@ if (require.main === module) (async () => {
     const pages = []; for (let i = 0; i < JOBS; i++) pages.push(await boot());
     for (const p of pages) p.again = async () => { try { await p.browser.close(); } catch (e) { /* gone */ } Object.assign(p, await boot()); };
     const all = await pages[0].page.evaluate(() => Object.keys(MOO.Audio.Music._tracks).map(id => [id, !!MOO.Audio.Music._tracks[id].hidden]));
-    const ids = want.length ? all.map(x => x[0]).filter(id => want.some(w => w.endsWith('*') ? id.startsWith(w.slice(0, -1)) : w === id)) : all.filter(x => !x[1] || x[0] === 'title:grand' || x[0] === 'title:reference' || /^drift\d?$/.test(x[0])).map(x => x[0]);
+    const ids = want.length ? all.map(x => x[0]).filter(id => want.some(w => w.endsWith('*') ? id.startsWith(w.slice(0, -1)) : w === id)) : all.filter(x => !x[1] || x[0] === 'title:grand' || x[0] === 'title:reference' || /^drift\d?$|^bridge:|^galaxy\d+:war$/.test(x[0])).map(x => x[0]);
     if (opt.fit) { await fit(pages, ids.filter(id => id.indexOf('title:') !== 0)); for (const p of pages) await p.browser.close(); srv.close(); return; }
     const jobs = []; for (const id of ids) for (const k of [null, ...parts]) jobs.push([id, k]); const total = jobs.length; let done = 0;
     await Promise.all(pages.map(async p => { while (jobs.length) { const [id, k, tried] = jobs.shift();
