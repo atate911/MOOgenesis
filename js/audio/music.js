@@ -469,15 +469,16 @@
     def._sym = true;
     const P = def.orch ? SYM_ORCH : SYM_OTHER;
     for (const k in P) if (def[k] === undefined) def[k] = JSON.parse(JSON.stringify(P[k]));
+    if (Music.standard) Music.standard(def);   // the score's standard (js/audio/score/standard.js): the reference's room, low end, registers, climaxes and measured balance
     try { if (M.Perf && (M.Perf.tier === 'low' || M.Perf.tier === 'medium') && def.seating && !def.seatingAlways) delete def.seating; } catch (e) { /* ignore */ }   // the stage costs a fifth more of the audio thread: the high and ultra tiers (a crossfade plays two pieces at once)
     def.tone = Object.assign({}, def.symTone || SYM_TONE);
     def.lowBand = 0;
     const keepLow = !!def.keepLow;   // a piece that keeps its own low end (the published main theme's sub and deep registers): the stage, the tuning, the ensemble and the clean master, without the register plan or the lighter sub
-    if (!keepLow) def.subBass = Math.min(num(def.subBass, 0.4), 0.45);
+    if (!keepLow && !def._std) def.subBass = Math.min(num(def.subBass, 0.4), 0.45);
     def.lowMono = Object.assign({ lead: 250, arp: 200, bell: 250, drums: 200 }, ORCH_LOWMONO, def.lowMono || {});   // (the drums to 200 Hz: a timpani's fundamentals)   // every layer's low end centred: a line in a seat (the cellos on the right) panned its fundamentals too
     for (const sec of def.sec || []) {
       if (keepLow) continue;
-      if (sec.subBass !== undefined) sec.subBass = Math.min(sec.subBass, 0.5);
+      if (sec.subBass !== undefined && !def._std) sec.subBass = Math.min(sec.subBass, 0.5);
       if (sec.keepReg) continue;   // a section that voices its low register on purpose
       for (const k of ['choir', 'choir2']) { const c = sec[k]; if (c && typeof c === 'object' && c.reg && c.reg[0] < 48 && (c.inst || (def.inst && def.inst[k]) || '').toString().indexOf('Women') < 0) c.reg = [48, Math.max(c.reg[1], 62)]; }
       const p2 = sec.pad2; const p2i = p2 && typeof p2 === 'object' ? (p2.inst || (def.inst && def.inst.pad2)) : null;
@@ -1683,6 +1684,7 @@
       const o = this.stretch === 1 || !ev.o || !ev.o.dur ? ev.o : Object.assign({}, ev.o, { dur: ev.o.dur * this.stretch });
       if (ev.ly === 'lead' && o && o.dur > 0.2) this.duckBeds(T, o.dur);   // (the beds dip under the tune even in a render of other parts alone: a part or a seat measured as it sits in the whole)
       if (this.only && !this.only[ev.ly] && !(ev.k && this.only[ev.k])) return;   // a bus, or one line by its own name (lead3)
+      if (this.onlyK && !(ev.k === this.onlyK || (ev.k && ev.k.indexOf(this.onlyK + '_h') === 0))) return;   // one line alone, never its bus (tools/concert/standard.js)
       const o2 = o && o.vib !== 0 && ev.v === 'sample' && this.def && this.def.bpm ? Object.assign({}, o, { vibRate: vibRateFor(this.bpmNow ? this.bpmNow(T) : this.def.bpm) }) : o;
       let dest = L.in, o3 = o2;
       if (this.def.seating && o2 && (o2.smp || ev.v === 'pluck' || ev.v === 'pad' || ev.v === 'brass')) {   // the concert stage: the recording (or the synthesizer) plays from its place
@@ -2443,8 +2445,10 @@
         pl.trim = num(def.trim, DEFAULT_TRIM) * MIX_TRIM * (def._sym ? SYM_TRIM : 1) * num(opts.gain, 1);
         pl.bus.gain.value = pl.trim; pl.verb.gain.value = 1;
         pl.shift = num(opts.from, 0); pl.skipBefore = 0;
+        if (opts.onlyK) pl.onlyK = opts.onlyK;
         if (opts.only) { pl.only = {}; for (const k of [].concat(opts.only)) pl.only[k] = 1; }
         if (opts.seats) { pl.seatsOnly = {}; for (const k of [].concat(opts.seats)) pl.seatsOnly[k] = 1; }
+        if (opts.plain) { pl.form0 = pl.alt0 = pl.take = 0; pl.stretch = 1; }   // the piece as compiled: its first form, instruments and take (tools/concert/standard.js names its sections by it)
         pl.begin(0); first = pl.pass ? { beatsT: pl.pass.beatsT.slice(), st: pl.stretch || 1, shift: pl.shift } : null;
       }
       pl.scheduleUntil(t1);
